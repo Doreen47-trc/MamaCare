@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mama Care Testing</title>
+</head>
+<body>
+
+    <h2>Update Mother's Profile</h2>
+
+    <form id="updateForm">
+        <input type="password" id="token" placeholder="Nurse Access Token" required><br><br>
+        <input type="number" id="motherId" placeholder="Mother ID" required><br><br>
+        <input type="text" id="fullName" placeholder="Full Name"><br><br>
+        <input type="text" id="county" placeholder="County"><br><br>
+        <input type="text" id="town" placeholder="Town"><br><br>
+        <input type="text" id="contactName" placeholder="Emergency Contact Name"><br><br>
+        <input type="text" id="contactPhone" placeholder="Emergency Contact Phone"><br><br>
+        <button type="submit">Update Mother Profile</button>
+    </form>
+
+    <hr>
+
+    <h2>Update Clinic Appointment</h2>
+
+    <form id="appointmentForm">
+        <input type="password" id="appointmentToken" placeholder="Nurse Access Token" required><br><br>
+
+        <input type="number" id="appointmentId" placeholder="Appointment ID" value="4" required><br><br>
+
+        <label>Appointment Status</label><br>
+        <select id="appointmentStatus">
+            <option value="scheduled">Scheduled</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+        </select><br><br>
+
+        <label>New Appointment Date</label><br>
+        <input type="date" id="appointmentDate"><br><br>
+
+        <label>New Appointment Time</label><br>
+        <input type="time" id="appointmentTime"><br><br>
+
+        <label>Notes</label><br>
+        <textarea id="appointmentNotes"></textarea><br><br>
+
+        <button type="submit">Update Appointment</button>
+    </form>
+
+    <h3>Response</h3>
+    <pre id="result"></pre>
+
+    <script>
+        // Update mother profile
+        document.getElementById('updateForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const token = document.getElementById('token').value;
+            const motherId = document.getElementById('motherId').value;
+
+            const data = {
+                full_name: document.getElementById('fullName').value,
+                county: document.getElementById('county').value,
+                town: document.getElementById('town').value,
+                emergency_contact_name: document.getElementById('contactName').value,
+                emergency_contact_phone: document.getElementById('contactPhone').value
+            };
+
+            await sendRequest(
+                `http://127.0.0.1:8000/api/carehub/mothers/${motherId}/profile/`,
+                token,
+                data
+            );
+        });
+
+        // Update appointment
+        document.getElementById('appointmentForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const token = document.getElementById('appointmentToken').value;
+            const appointmentId = document.getElementById('appointmentId').value;
+
+            const data = {
+                status: document.getElementById('appointmentStatus').value
+            };
+
+            const date = document.getElementById('appointmentDate').value;
+            const time = document.getElementById('appointmentTime').value;
+            const notes = document.getElementById('appointmentNotes').value;
+
+            if (date) data.appointment_date = date;
+            if (time) data.appointment_time = time;
+            if (notes) data.notes = notes;
+
+            await sendRequest(
+                `http://127.0.0.1:8000/api/carehub/appointments/${appointmentId}/`,
+                token,
+                data
+            );
+        });
+
+        async function sendRequest(url, token, data) {
+            try {
+                const response = await fetch(url, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                document.getElementById('result').textContent =
+                    JSON.stringify(result, null, 2);
+
+            } catch (error) {
+                document.getElementById('result').textContent = error.message;
+            }
+        }
+    </script>
+
+</body>
+</html>

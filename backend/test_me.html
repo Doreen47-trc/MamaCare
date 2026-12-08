@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mama Care - Login</title>
+</head>
+
+<body>
+
+    <h1>Welcome to Mama Care</h1>
+    <h2>Mother Login</h2>
+
+    <form id="loginForm">
+
+        <label for="username">Username:</label>
+        <br>
+        <input
+            type="text"
+            id="username"
+            placeholder="Enter your username"
+            required
+        >
+
+        <br><br>
+
+        <label for="password">Password:</label>
+        <br>
+        <input
+            type="password"
+            id="password"
+            placeholder="Enter your password"
+            required
+        >
+
+        <br><br>
+
+        <button type="submit">Login</button>
+
+    </form>
+
+    <h3>Login Response:</h3>
+    <pre id="result"></pre>
+
+    <script>
+
+        const loginForm = document.getElementById("loginForm");
+        const result = document.getElementById("result");
+
+        loginForm.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            result.textContent = "Logging in...";
+
+            try {
+
+                const response = await fetch(
+                    "http://127.0.0.1:8000/api/accounts/login/",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            username: username,
+                            password: password
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (response.ok) {
+
+                    localStorage.setItem("access_token", data.access);
+                    localStorage.setItem("refresh_token", data.refresh);
+
+                    result.textContent =
+                        "Login successful! Your access token has been saved.";
+
+                } else {
+
+                    result.textContent =
+                        "Login failed:\n" + JSON.stringify(data, null, 2);
+
+                }
+
+            } catch (error) {
+
+                result.textContent =
+                    "Connection error. Make sure the Django server is running.";
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

@@ -5,13 +5,22 @@ import api from "../api/axios";
 function Appointments() {
     const [appointments, setAppointments] = useState([]);
     const [pregnancies, setPregnancies] = useState([]);
+
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
+    const [saving, setSaving] = useState(false);
+
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
-    const [saving, setSaving] = useState(false);
+
+    const [paymentPhone, setPaymentPhone] = useState("");
+    const [paymentInfo, setPaymentInfo] = useState(null);
+    const [payingId, setPayingId] = useState(null);
+    const [checkingPayment, setCheckingPayment] = useState(false);
+
     const [cancellingId, setCancellingId] = useState(null);
     const [editingId, setEditingId] = useState(null);
+
     const [filter, setFilter] = useState("all");
     const [searchTerm, setSearchTerm] = useState("");
 
@@ -45,9 +54,11 @@ function Appointments() {
 
     const getToday = () => {
         const today = new Date();
+
         const year = today.getFullYear();
         const month = String(today.getMonth() + 1).padStart(2, "0");
         const day = String(today.getDate()).padStart(2, "0");
+
         return `${year}-${month}-${day}`;
     };
 
@@ -70,6 +81,7 @@ function Appointments() {
 
         const [hours, minutes] = time.split(":");
         const date = new Date();
+
         date.setHours(Number(hours), Number(minutes), 0, 0);
 
         return date.toLocaleTimeString("en-KE", {
@@ -83,6 +95,10 @@ function Appointments() {
         padding: "11px 13px",
         border: "1px solid #E5EAE5",
     };
+
+    // =================================================
+    // LOAD APPOINTMENTS AND PREGNANCIES
+    // =================================================
 
     const fetchData = async (isRefresh = false) => {
         try {
@@ -100,16 +116,21 @@ function Appointments() {
                     api.get("pregnancy/"),
                 ]);
 
-            const appointmentData = Array.isArray(appointmentResponse.data)
+            const appointmentData = Array.isArray(
+                appointmentResponse.data
+            )
                 ? appointmentResponse.data
                 : appointmentResponse.data.results || [];
 
-            const pregnancyData = Array.isArray(pregnancyResponse.data)
+            const pregnancyData = Array.isArray(
+                pregnancyResponse.data
+            )
                 ? pregnancyResponse.data
                 : pregnancyResponse.data.results || [];
 
             setAppointments(appointmentData);
             setPregnancies(pregnancyData);
+
         } catch (err) {
             console.error("Appointment loading error:", err);
 
@@ -117,6 +138,7 @@ function Appointments() {
                 err.response?.data?.detail ||
                 "Unable to load your appointments. Please try again."
             );
+
         } finally {
             setLoading(false);
             setRefreshing(false);
@@ -127,6 +149,10 @@ function Appointments() {
         fetchData();
     }, []);
 
+    // =================================================
+    // FORM HANDLING
+    // =================================================
+
     const handleChange = (e) => {
         setFormData((previous) => ({
             ...previous,
@@ -134,36 +160,205 @@ function Appointments() {
         }));
     };
 
+    const handleEditChange = (e) => {
+        setEditData((previous) => ({
+            ...previous,
+            [e.target.name]: e.target.value,
+        }));
+    };
+
+    // =================================================
+    // INITIATE MPESA PAYMENT
+    // =================================================
+
+    const handleInitiatePayment = async (appointmentId) => {
+        if (!paymentPhone.trim()) {
+            setError(
+                "Please enter your M-Pesa phone number in the booking form first."
+            );
+            return;
+        }
+
+        try {
+            setPayingId(appointmentId);
+            setError("");
+            setMessage("");
+
+            const response = await api.post(
+                "appointments/payments/initiate/",
+                {
+                    appointment: appointmentId,
+                    phone_number: paymentPhone,
+                }
+            );
+
+            setPaymentInfo({
+                paymentId: response.data.payment_id,
+                appointmentId,
+                status: response.data.payment_status || "pending",
+                receipt: null,
+            });
+
+            setMessage(
+                response.data.message ||
+                "Payment request sent. Check your phone."
+            );
+
+        } catch (err) {
+            console.error("Payment initiation error:", err);
+
+            const data = err.response?.data || {};
+
+            // A 409 response may indicate that a previous
+            // payment request is still waiting for a callback.
+            if (data.payment_id) {
+                setPaymentInfo({
+                    paymentId: data.payment_id,
+                    appointmentId,
+                    status: data.payment_status || "pending",
+                    receipt: null,
+                });
+            } else {
+                setPaymentInfo({
+                    paymentId: null,
+                    appointmentId,
+                    status: "failed",
+                    receipt: null,
+                });
+            }
+
+            setError(
+                data.message ||
+                data.detail ||
+                "Unable to initiate M-Pesa payment. Please try again."
+            );
+
+        } finally {
+            setPayingId(null);
+        }
+    };
+
+    // =================================================
+    // CHECK PAYMENT STATUS
+    // =================================================
+
+    const handleCheckPayment = async () => {
+        if (!paymentInfo?.paymentId) {
+            setError(
+                "There is no payment request available to check."
+            );
+            return;
+        }
+
+        try {
+            setCheckingPayment(true);
+            setError("");
+            setMessage("");
+
+            const response = await api.get(
+                `appointments/payments/${paymentInfo.paymentId}/status/`
+            );
+
+            const payment = response.data;
+
+            setPaymentInfo((previous) => ({
+                ...previous,
+                status: payment.status,
+                receipt: payment.receipt_number,
+            }));
+
+            if (payment.status === "successful") {
+                setMessage(
+                    `Payment successful! Your appointment is confirmed. M-Pesa receipt: ${payment.receipt_number || "Recorded"}.`
+                );
+
+                await fetchData(true);
+
+            } else if (payment.status === "failed") {
+                setMessage(
+                    "Payment was not completed. You can try again."
+                );
+
+            } else {
+                setMessage(
+                    "Your payment is still pending. Check your M-Pesa phone for the payment prompt."
+                );
+            }
+
+        } catch (err) {
+            console.error("Payment status error:", err);
+
+            setError(
+                err.response?.data?.detail ||
+                "Unable to check payment status. Please try again."
+            );
+
+        } finally {
+            setCheckingPayment(false);
+        }
+    };
+
+    // =================================================
+    // BOOK APPOINTMENT AND REQUEST PAYMENT
+    // =================================================
+
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        setSaving(true);
-        setError("");
-        setMessage("");
+        if (!paymentPhone.trim()) {
+            setError("Please enter your M-Pesa phone number.");
+            return;
+        }
 
         try {
-            await api.post("appointments/", {
-                ...formData,
-                appointment_time: formData.appointment_time || null,
-            });
+            setSaving(true);
+            setError("");
+            setMessage("");
 
-            setMessage("Your appointment has been booked successfully!");
+            // First create the appointment.
+            const appointmentResponse = await api.post(
+                "appointments/",
+                {
+                    ...formData,
+                    appointment_time:
+                        formData.appointment_time || null,
+                }
+            );
+
+            const appointmentId = appointmentResponse.data.id;
+
             setFormData(emptyForm);
 
-            await fetchData();
+            // Keep the phone number available for retries.
+
+            setMessage(
+                "Appointment created. Preparing your M-Pesa payment..."
+            );
+
+            // Then request the KSh 500 payment.
+            await handleInitiatePayment(appointmentId);
+
+            // Refresh the appointment list.
+            await fetchData(true);
+
         } catch (err) {
-            console.error("Booking error:", err);
+            console.error("Appointment booking error:", err);
 
             setError(
                 err.response?.data?.detail ||
                 err.response?.data?.message ||
                 JSON.stringify(err.response?.data) ||
-                "Unable to book your appointment."
+                "Unable to create your appointment."
             );
+
         } finally {
             setSaving(false);
         }
     };
+
+    // =================================================
+    // RESCHEDULE APPOINTMENT
+    // =================================================
 
     const startReschedule = (appointment) => {
         setEditingId(appointment.id);
@@ -176,13 +371,6 @@ function Appointments() {
 
         setError("");
         setMessage("");
-    };
-
-    const handleEditChange = (e) => {
-        setEditData((previous) => ({
-            ...previous,
-            [e.target.name]: e.target.value,
-        }));
     };
 
     const saveReschedule = async (id) => {
@@ -203,14 +391,19 @@ function Appointments() {
 
             await api.patch(`appointments/${id}/`, {
                 appointment_date: editData.appointment_date,
-                appointment_time: editData.appointment_time || null,
+                appointment_time:
+                    editData.appointment_time || null,
                 notes: editData.notes,
             });
 
-            setMessage("Your appointment has been rescheduled successfully!");
+            setMessage(
+                "Your appointment has been rescheduled successfully!"
+            );
+
             setEditingId(null);
 
             await fetchData();
+
         } catch (err) {
             console.error("Rescheduling error:", err);
 
@@ -220,10 +413,15 @@ function Appointments() {
                 JSON.stringify(err.response?.data) ||
                 "Unable to reschedule this appointment."
             );
+
         } finally {
             setSaving(false);
         }
     };
+
+    // =================================================
+    // CANCEL APPOINTMENT
+    // =================================================
 
     const cancelAppointment = async (id) => {
         const confirmed = window.confirm(
@@ -244,6 +442,7 @@ function Appointments() {
             setMessage("Appointment cancelled successfully!");
 
             await fetchData();
+
         } catch (err) {
             console.error("Cancellation error:", err);
 
@@ -251,10 +450,15 @@ function Appointments() {
                 err.response?.data?.detail ||
                 "Unable to cancel this appointment."
             );
+
         } finally {
             setCancellingId(null);
         }
     };
+
+    // =================================================
+    // APPOINTMENT COUNTS
+    // =================================================
 
     const scheduledCount = appointments.filter(
         (item) => item.status === "scheduled"
@@ -268,25 +472,44 @@ function Appointments() {
         (item) => item.status === "cancelled"
     ).length;
 
+    const pendingPaymentCount = appointments.filter(
+        (item) => item.status === "awaiting_payment"
+    ).length;
+
     const today = getToday();
+
+    // =================================================
+    // FILTER AND SEARCH
+    // =================================================
 
     const filteredAppointments = appointments
         .filter((appointment) => {
-            const matchesStatus =
-                filter === "all" ||
-                filter === "today"
-                    ? filter === "all" || (
-                        appointment.status === "scheduled" &&
-                        appointment.appointment_date === today
-                    )
-                    : filter === "upcoming"
-                        ? appointment.status === "scheduled" &&
-                          appointment.appointment_date > today
-                        : filter === "past"
-                            ? appointment.appointment_date < today ||
-                              appointment.status === "completed"
-                            : appointment.status === filter;
+            if (filter === "all") return true;
 
+            if (filter === "today") {
+                return (
+                    appointment.status === "scheduled" &&
+                    appointment.appointment_date === today
+                );
+            }
+
+            if (filter === "upcoming") {
+                return (
+                    appointment.status === "scheduled" &&
+                    appointment.appointment_date > today
+                );
+            }
+
+            if (filter === "past") {
+                return (
+                    appointment.appointment_date < today ||
+                    appointment.status === "completed"
+                );
+            }
+
+            return appointment.status === filter;
+        })
+        .filter((appointment) => {
             const search = searchTerm.toLowerCase().trim();
 
             const searchable = [
@@ -294,15 +517,22 @@ function Appointments() {
                 appointment.notes,
                 appointment.status,
                 appointment.appointment_date,
-            ].filter(Boolean).join(" ").toLowerCase();
+            ]
+                .filter(Boolean)
+                .join(" ")
+                .toLowerCase();
 
-            return matchesStatus && searchable.includes(search);
+            return searchable.includes(search);
         })
         .sort((a, b) => {
             return (a.appointment_date || "").localeCompare(
                 b.appointment_date || ""
             );
         });
+
+    // =================================================
+    // STATUS STYLES
+    // =================================================
 
     const getStatusStyle = (status) => {
         if (status === "completed") {
@@ -319,16 +549,31 @@ function Appointments() {
             };
         }
 
+        if (status === "awaiting_payment") {
+            return {
+                background: "#FBF3E4",
+                color: "#A77A32",
+            };
+        }
+
         return {
             background: colors.lavenderLight,
             color: colors.green,
         };
     };
 
+    // =================================================
+    // LOADING
+    // =================================================
+
     if (loading) {
         return (
             <div className="container py-5 text-center">
-                <div className="spinner-border" style={{ color: colors.sage }} />
+                <div
+                    className="spinner-border"
+                    style={{ color: colors.sage }}
+                />
+
                 <p className="mt-3" style={{ color: colors.muted }}>
                     Loading your appointments...
                 </p>
@@ -336,22 +581,41 @@ function Appointments() {
         );
     }
 
+    // =================================================
+    // PAGE
+    // =================================================
+
     return (
-        <div style={{ background: colors.background, minHeight: "100vh" }}>
+        <div
+            style={{
+                background: colors.background,
+                minHeight: "100vh",
+            }}
+        >
             <div className="container py-4 py-md-5">
 
-                {/* Header */}
+                {/* HEADER */}
+
                 <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
                     <div>
-                        <p className="fw-semibold mb-1" style={{ color: colors.pink }}>
+                        <p
+                            className="fw-semibold mb-1"
+                            style={{ color: colors.pink }}
+                        >
                             MAMA CARE · YOUR MATERNAL HEALTH
                         </p>
 
-                        <h2 className="fw-bold mb-2" style={{ color: colors.green }}>
+                        <h2
+                            className="fw-bold mb-2"
+                            style={{ color: colors.green }}
+                        >
                             My Appointments 📅
                         </h2>
 
-                        <p className="mb-0" style={{ color: colors.muted }}>
+                        <p
+                            className="mb-0"
+                            style={{ color: colors.muted }}
+                        >
                             Book, manage and keep track of your antenatal clinic visits.
                         </p>
                     </div>
@@ -371,7 +635,8 @@ function Appointments() {
                     </button>
                 </div>
 
-                {/* Alerts */}
+                {/* ALERTS */}
+
                 {error && (
                     <div className="alert alert-danger rounded-4">
                         {error}
@@ -390,7 +655,124 @@ function Appointments() {
                     </div>
                 )}
 
-                {/* Summary cards */}
+                {/* PAYMENT STATUS CARD */}
+
+                {paymentInfo && (
+                    <div
+                        className="card border-0 shadow-sm rounded-4 mb-4"
+                        style={{
+                            borderLeft: `5px solid ${colors.sage}`,
+                        }}
+                    >
+                        <div className="card-body p-4">
+                            <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                                <div>
+                                    <p
+                                        className="small fw-semibold mb-1"
+                                        style={{ color: colors.pink }}
+                                    >
+                                        M-PESA PAYMENT
+                                    </p>
+
+                                    <h5
+                                        className="fw-bold mb-1"
+                                        style={{ color: colors.green }}
+                                    >
+                                        Appointment #{paymentInfo.appointmentId}
+                                    </h5>
+
+                                    <h4
+                                        className="fw-bold mb-2"
+                                        style={{ color: colors.green }}
+                                    >
+                                        KSh 500
+                                    </h4>
+
+                                    <span
+                                        className="badge rounded-pill px-3 py-2 text-capitalize"
+                                        style={getStatusStyle(
+                                            paymentInfo.status === "successful"
+                                                ? "scheduled"
+                                                : paymentInfo.status === "failed"
+                                                    ? "cancelled"
+                                                    : "awaiting_payment"
+                                        )}
+                                    >
+                                        Payment: {paymentInfo.status}
+                                    </span>
+
+                                    {paymentInfo.receipt && (
+                                        <p className="small mt-2 mb-0">
+                                            M-Pesa Receipt: {paymentInfo.receipt}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div className="d-flex flex-column gap-2">
+                                    {paymentInfo.status !== "successful" && (
+                                        <>
+                                            {paymentInfo.paymentId && (
+                                                <button
+                                                    className="btn rounded-3 px-4"
+                                                    onClick={handleCheckPayment}
+                                                    disabled={checkingPayment}
+                                                    style={{
+                                                        background: colors.sageLight,
+                                                        color: colors.green,
+                                                        border: "none",
+                                                        fontWeight: "600",
+                                                    }}
+                                                >
+                                                    {checkingPayment
+                                                        ? "Checking..."
+                                                        : "Check Payment Status"}
+                                                </button>
+                                            )}
+
+                                            {(paymentInfo.status === "failed" ||
+                                                paymentInfo.status === "not_started" ||
+                                                !paymentInfo.paymentId) && (
+                                                <button
+                                                    className="btn rounded-3 px-4 text-white"
+                                                    onClick={() =>
+                                                        handleInitiatePayment(
+                                                            paymentInfo.appointmentId
+                                                        )
+                                                    }
+                                                    disabled={
+                                                        payingId ===
+                                                        paymentInfo.appointmentId
+                                                    }
+                                                    style={{
+                                                        background: colors.green,
+                                                        border: "none",
+                                                        fontWeight: "600",
+                                                    }}
+                                                >
+                                                    {payingId === paymentInfo.appointmentId
+                                                        ? "Sending..."
+                                                        : "Retry Payment"}
+                                                </button>
+                                            )}
+                                        </>
+                                    )}
+
+                                    {paymentInfo.status === "successful" && (
+                                        <span
+                                            className="fw-semibold"
+                                            style={{ color: "#527C61" }}
+                                        >
+                                            ✓ Payment confirmed
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* SUMMARY CARDS */}
+
                 <div className="row g-3 mb-4">
                     {[
                         {
@@ -398,6 +780,12 @@ function Appointments() {
                             value: appointments.length,
                             icon: "📅",
                             background: colors.sageLight,
+                        },
+                        {
+                            title: "Awaiting Payment",
+                            value: pendingPaymentCount,
+                            icon: "💳",
+                            background: "#FBF3E4",
                         },
                         {
                             title: "Scheduled",
@@ -418,16 +806,22 @@ function Appointments() {
                             background: "#F5EEEE",
                         },
                     ].map((item) => (
-                        <div className="col-6 col-lg-3" key={item.title}>
+                        <div className="col-6 col-lg" key={item.title}>
                             <div className="card border-0 shadow-sm rounded-4 h-100">
                                 <div className="card-body p-3 p-md-4">
                                     <div className="d-flex justify-content-between align-items-center gap-2">
                                         <div>
-                                            <p className="small mb-2" style={{ color: colors.muted }}>
+                                            <p
+                                                className="small mb-2"
+                                                style={{ color: colors.muted }}
+                                            >
                                                 {item.title}
                                             </p>
 
-                                            <h3 className="fw-bold mb-0" style={{ color: colors.green }}>
+                                            <h3
+                                                className="fw-bold mb-0"
+                                                style={{ color: colors.green }}
+                                            >
                                                 {item.value}
                                             </h3>
                                         </div>
@@ -435,10 +829,11 @@ function Appointments() {
                                         <div
                                             className="rounded-4 d-flex align-items-center justify-content-center"
                                             style={{
-                                                width: "48px",
-                                                height: "48px",
+                                                width: "45px",
+                                                height: "45px",
                                                 background: item.background,
-                                                fontSize: "1.5rem",
+                                                fontSize: "1.4rem",
+                                                flexShrink: 0,
                                             }}
                                         >
                                             {item.icon}
@@ -450,13 +845,17 @@ function Appointments() {
                     ))}
                 </div>
 
-                {/* Booking form */}
+                {/* BOOKING FORM */}
+
                 <div className="card border-0 shadow-sm rounded-4 mb-5">
                     <div
                         className="card-header border-0 rounded-top-4 p-4"
                         style={{ background: colors.sageLight }}
                     >
-                        <h5 className="fw-bold mb-1" style={{ color: colors.green }}>
+                        <h5
+                            className="fw-bold mb-1"
+                            style={{ color: colors.green }}
+                        >
                             ＋ Book a New Appointment
                         </h5>
 
@@ -466,6 +865,37 @@ function Appointments() {
                     </div>
 
                     <div className="card-body p-3 p-md-4">
+                        {/* APPOINTMENT FEE */}
+
+                        <div
+                            className="rounded-4 p-3 mb-4"
+                            style={{
+                                background: colors.lavenderLight,
+                            }}
+                        >
+                            <div className="d-flex justify-content-between align-items-center gap-2">
+                                <div>
+                                    <p
+                                        className="mb-1 fw-semibold"
+                                        style={{ color: colors.green }}
+                                    >
+                                        Appointment Payment
+                                    </p>
+
+                                    <small style={{ color: colors.muted }}>
+                                        Pay securely using M-Pesa STK Push.
+                                    </small>
+                                </div>
+
+                                <h4
+                                    className="fw-bold mb-0 text-nowrap"
+                                    style={{ color: colors.green }}
+                                >
+                                    KSh 500
+                                </h4>
+                            </div>
+                        </div>
+
                         {pregnancies.length === 0 ? (
                             <div
                                 className="rounded-4 p-4"
@@ -497,10 +927,15 @@ function Appointments() {
                                         onChange={handleChange}
                                         required
                                     >
-                                        <option value="">Select pregnancy</option>
+                                        <option value="">
+                                            Select pregnancy
+                                        </option>
 
                                         {pregnancies.map((pregnancy) => (
-                                            <option key={pregnancy.id} value={pregnancy.id}>
+                                            <option
+                                                key={pregnancy.id}
+                                                value={pregnancy.id}
+                                            >
                                                 Pregnancy #{pregnancy.id} - {pregnancy.due_date}
                                             </option>
                                         ))}
@@ -558,6 +993,30 @@ function Appointments() {
                                     />
                                 </div>
 
+                                {/* MPESA PHONE NUMBER */}
+
+                                <div className="my-3">
+                                    <label className="form-label fw-semibold">
+                                        M-Pesa Phone Number
+                                    </label>
+
+                                    <input
+                                        type="tel"
+                                        className="form-control"
+                                        style={inputStyle}
+                                        placeholder="e.g. 0712345678"
+                                        value={paymentPhone}
+                                        onChange={(e) =>
+                                            setPaymentPhone(e.target.value)
+                                        }
+                                        required
+                                    />
+
+                                    <small style={{ color: colors.muted }}>
+                                        An M-Pesa payment prompt for KSh 500 will be sent to this number.
+                                    </small>
+                                </div>
+
                                 <div className="mb-3">
                                     <label className="form-label fw-semibold">
                                         Additional Notes
@@ -584,16 +1043,22 @@ function Appointments() {
                                         fontWeight: "600",
                                     }}
                                 >
-                                    {saving ? "Booking..." : "＋ Book Appointment"}
+                                    {saving
+                                        ? "Processing..."
+                                        : "＋ Book & Pay KSh 500"}
                                 </button>
                             </form>
                         )}
                     </div>
                 </div>
 
-                {/* Appointment list */}
+                {/* APPOINTMENT LIST */}
+
                 <div className="mb-3">
-                    <h4 className="fw-bold mb-1" style={{ color: colors.green }}>
+                    <h4
+                        className="fw-bold mb-1"
+                        style={{ color: colors.green }}
+                    >
                         My Appointments
                     </h4>
 
@@ -602,23 +1067,32 @@ function Appointments() {
                     </p>
                 </div>
 
-                {/* Search */}
+                {/* SEARCH */}
+
                 <input
                     type="text"
                     className="form-control rounded-3 mb-3"
                     placeholder="Search clinic, notes or date..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    style={{ ...inputStyle, padding: "13px" }}
+                    style={{
+                        ...inputStyle,
+                        padding: "13px",
+                    }}
                 />
 
-                {/* Filters */}
+                {/* FILTERS */}
+
                 <div className="d-flex flex-wrap gap-2 mb-4">
                     {[
                         { label: "All", value: "all" },
                         { label: "Today", value: "today" },
                         { label: "Upcoming", value: "upcoming" },
                         { label: "Past", value: "past" },
+                        {
+                            label: "Awaiting Payment",
+                            value: "awaiting_payment",
+                        },
                         { label: "Scheduled", value: "scheduled" },
                         { label: "Completed", value: "completed" },
                         { label: "Cancelled", value: "cancelled" },
@@ -628,8 +1102,14 @@ function Appointments() {
                             className="btn rounded-pill px-3"
                             onClick={() => setFilter(item.value)}
                             style={{
-                                background: filter === item.value ? colors.green : "#FFFFFF",
-                                color: filter === item.value ? "#FFFFFF" : colors.green,
+                                background:
+                                    filter === item.value
+                                        ? colors.green
+                                        : "#FFFFFF",
+                                color:
+                                    filter === item.value
+                                        ? "#FFFFFF"
+                                        : colors.green,
                                 border: `1px solid ${colors.sage}`,
                                 fontWeight: "600",
                             }}
@@ -643,17 +1123,24 @@ function Appointments() {
                     Showing {filteredAppointments.length} appointment(s)
                 </p>
 
-                {/* Empty state */}
+                {/* EMPTY STATE */}
+
                 {filteredAppointments.length === 0 ? (
                     <div className="card border-0 shadow-sm rounded-4">
                         <div className="card-body text-center py-5">
                             <div style={{ fontSize: "3rem" }}>📅</div>
 
-                            <h6 className="fw-bold mt-3" style={{ color: colors.green }}>
+                            <h6
+                                className="fw-bold mt-3"
+                                style={{ color: colors.green }}
+                            >
                                 No Appointments Found
                             </h6>
 
-                            <p className="mb-0" style={{ color: colors.muted }}>
+                            <p
+                                className="mb-0"
+                                style={{ color: colors.muted }}
+                            >
                                 Try changing your filter or search term.
                             </p>
 
@@ -675,13 +1162,19 @@ function Appointments() {
                 ) : (
                     <div className="row g-3">
                         {filteredAppointments.map((appointment) => (
-                            <div className="col-md-6" key={appointment.id}>
+                            <div
+                                className="col-md-6"
+                                key={appointment.id}
+                            >
                                 <div className="card border-0 shadow-sm rounded-4 h-100">
                                     <div className="card-body p-3 p-md-4">
 
                                         <div className="d-flex justify-content-between align-items-start gap-2 mb-3">
                                             <div>
-                                                <h5 className="fw-bold mb-1" style={{ color: colors.green }}>
+                                                <h5
+                                                    className="fw-bold mb-1"
+                                                    style={{ color: colors.green }}
+                                                >
                                                     🏥 {appointment.clinic_name}
                                                 </h5>
 
@@ -692,16 +1185,23 @@ function Appointments() {
 
                                             <span
                                                 className="badge rounded-pill px-3 py-2 text-capitalize"
-                                                style={getStatusStyle(appointment.status)}
+                                                style={getStatusStyle(
+                                                    appointment.status
+                                                )}
                                             >
-                                                {appointment.status}
+                                                {appointment.status.replaceAll(
+                                                    "_",
+                                                    " "
+                                                )}
                                             </span>
                                         </div>
 
                                         {editingId === appointment.id ? (
                                             <div
                                                 className="rounded-4 p-3"
-                                                style={{ background: colors.background }}
+                                                style={{
+                                                    background: colors.background,
+                                                }}
                                             >
                                                 <h6 className="fw-bold mb-3">
                                                     Reschedule Appointment
@@ -750,11 +1250,19 @@ function Appointments() {
                                                 <div className="d-flex flex-wrap gap-2">
                                                     <button
                                                         className="btn rounded-pill px-3 text-white"
-                                                        style={{ background: colors.green }}
+                                                        style={{
+                                                            background: colors.green,
+                                                        }}
                                                         disabled={saving}
-                                                        onClick={() => saveReschedule(appointment.id)}
+                                                        onClick={() =>
+                                                            saveReschedule(
+                                                                appointment.id
+                                                            )
+                                                        }
                                                     >
-                                                        {saving ? "Saving..." : "Save Changes"}
+                                                        {saving
+                                                            ? "Saving..."
+                                                            : "Save Changes"}
                                                     </button>
 
                                                     <button
@@ -763,7 +1271,9 @@ function Appointments() {
                                                             background: colors.pinkLight,
                                                             color: colors.green,
                                                         }}
-                                                        onClick={() => setEditingId(null)}
+                                                        onClick={() =>
+                                                            setEditingId(null)
+                                                        }
                                                         disabled={saving}
                                                     >
                                                         Cancel
@@ -774,16 +1284,32 @@ function Appointments() {
                                             <>
                                                 <div
                                                     className="rounded-3 p-3 mb-3"
-                                                    style={{ background: colors.background }}
+                                                    style={{
+                                                        background: colors.background,
+                                                    }}
                                                 >
-                                                    <p className="mb-2" style={{ color: colors.green }}>
+                                                    <p
+                                                        className="mb-2"
+                                                        style={{
+                                                            color: colors.green,
+                                                        }}
+                                                    >
                                                         <strong>📅 Date:</strong>{" "}
-                                                        {formatDate(appointment.appointment_date)}
+                                                        {formatDate(
+                                                            appointment.appointment_date
+                                                        )}
                                                     </p>
 
-                                                    <p className="mb-0" style={{ color: colors.green }}>
+                                                    <p
+                                                        className="mb-0"
+                                                        style={{
+                                                            color: colors.green,
+                                                        }}
+                                                    >
                                                         <strong>🕒 Time:</strong>{" "}
-                                                        {formatTime(appointment.appointment_time)}
+                                                        {formatTime(
+                                                            appointment.appointment_time
+                                                        )}
                                                     </p>
                                                 </div>
 
@@ -794,10 +1320,86 @@ function Appointments() {
                                                         overflowWrap: "anywhere",
                                                     }}
                                                 >
-                                                    {appointment.notes || "No additional notes"}
+                                                    {appointment.notes ||
+                                                        "No additional notes"}
                                                 </p>
 
-                                                {appointment.status === "scheduled" && (
+                                                {/* PAYMENT REQUIRED */}
+
+                                                {appointment.status ===
+                                                    "awaiting_payment" && (
+                                                    <div
+                                                        className="rounded-3 p-3 mb-3"
+                                                        style={{
+                                                            background: "#FBF3E4",
+                                                        }}
+                                                    >
+                                                        <p
+                                                            className="fw-semibold mb-1"
+                                                            style={{
+                                                                color: "#A77A32",
+                                                            }}
+                                                        >
+                                                            Payment required: KSh 500
+                                                        </p>
+
+                                                        <small
+                                                            style={{
+                                                                color: colors.muted,
+                                                            }}
+                                                        >
+                                                            This appointment will be confirmed after successful payment verification.
+                                                        </small>
+
+                                                        <button
+                                                            className="btn btn-sm rounded-pill px-3 mt-3 w-100 text-white"
+                                                            style={{
+                                                                background: colors.green,
+                                                                border: "none",
+                                                            }}
+                                                            onClick={() =>
+                                                                handleInitiatePayment(
+                                                                    appointment.id
+                                                                )
+                                                            }
+                                                            disabled={
+                                                                payingId ===
+                                                                appointment.id
+                                                            }
+                                                        >
+                                                            {payingId === appointment.id
+                                                                ? "Sending payment request..."
+                                                                : "Pay KSh 500 with M-Pesa"}
+                                                        </button>
+
+                                                        <button
+                                                            className="btn btn-sm rounded-pill px-3 mt-2 w-100"
+                                                            style={{
+                                                                background: colors.pinkLight,
+                                                                color: "#B66D75",
+                                                                border: "none",
+                                                            }}
+                                                            onClick={() =>
+                                                                cancelAppointment(
+                                                                    appointment.id
+                                                                )
+                                                            }
+                                                            disabled={
+                                                                cancellingId ===
+                                                                appointment.id
+                                                            }
+                                                        >
+                                                            {cancellingId === appointment.id
+                                                                ? "Cancelling..."
+                                                                : "Cancel Appointment"}
+                                                        </button>
+                                                    </div>
+                                                )}
+
+                                                {/* SCHEDULED ACTIONS */}
+
+                                                {appointment.status ===
+                                                    "scheduled" && (
                                                     <div className="d-flex flex-wrap gap-2">
                                                         <button
                                                             className="btn btn-sm rounded-pill px-3"
@@ -806,7 +1408,11 @@ function Appointments() {
                                                                 color: colors.green,
                                                                 border: "none",
                                                             }}
-                                                            onClick={() => startReschedule(appointment)}
+                                                            onClick={() =>
+                                                                startReschedule(
+                                                                    appointment
+                                                                )
+                                                            }
                                                         >
                                                             ✏️ Reschedule
                                                         </button>
@@ -818,8 +1424,15 @@ function Appointments() {
                                                                 color: "#B66D75",
                                                                 border: "none",
                                                             }}
-                                                            onClick={() => cancelAppointment(appointment.id)}
-                                                            disabled={cancellingId === appointment.id}
+                                                            onClick={() =>
+                                                                cancelAppointment(
+                                                                    appointment.id
+                                                                )
+                                                            }
+                                                            disabled={
+                                                                cancellingId ===
+                                                                appointment.id
+                                                            }
                                                         >
                                                             {cancellingId === appointment.id
                                                                 ? "Cancelling..."
@@ -828,14 +1441,26 @@ function Appointments() {
                                                     </div>
                                                 )}
 
-                                                {appointment.status === "completed" && (
-                                                    <p className="fw-semibold mb-0" style={{ color: "#527C61" }}>
+                                                {appointment.status ===
+                                                    "completed" && (
+                                                    <p
+                                                        className="fw-semibold mb-0"
+                                                        style={{
+                                                            color: "#527C61",
+                                                        }}
+                                                    >
                                                         ✓ This appointment is completed.
                                                     </p>
                                                 )}
 
-                                                {appointment.status === "cancelled" && (
-                                                    <p className="fw-semibold mb-0" style={{ color: "#B66D75" }}>
+                                                {appointment.status ===
+                                                    "cancelled" && (
+                                                    <p
+                                                        className="fw-semibold mb-0"
+                                                        style={{
+                                                            color: "#B66D75",
+                                                        }}
+                                                    >
                                                         This appointment has been cancelled.
                                                     </p>
                                                 )}
@@ -849,7 +1474,10 @@ function Appointments() {
                 )}
 
                 <div className="text-center mt-5">
-                    <p className="small" style={{ color: colors.muted }}>
+                    <p
+                        className="small"
+                        style={{ color: colors.muted }}
+                    >
                         Mama Care · Supporting healthier mothers and babies 💚
                     </p>
                 </div>

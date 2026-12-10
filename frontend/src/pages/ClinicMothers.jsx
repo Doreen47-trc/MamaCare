@@ -69,7 +69,11 @@ function ClinicMothers() {
     };
 
     useEffect(() => {
-        fetchMothers();
+        const timeoutId = window.setTimeout(() => {
+            fetchMothers();
+        }, 0);
+
+        return () => window.clearTimeout(timeoutId);
     }, []);
 
     // Search for existing mother accounts

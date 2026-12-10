@@ -59,7 +59,11 @@ function Reminders() {
     };
 
     useEffect(() => {
-        fetchReminders();
+        const timeoutId = window.setTimeout(() => {
+            fetchReminders();
+        }, 0);
+
+        return () => window.clearTimeout(timeoutId);
     }, []);
 
     const handleChange = (e) => {

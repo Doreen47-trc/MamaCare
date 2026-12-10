@@ -3,6 +3,32 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import api from "../api/axios";
 
+function InfoItem({ label, value }) {
+    return (
+        <div className="col-md-6 mb-3">
+            <p
+                style={{
+                    color: "#718078",
+                    fontSize: "0.9rem",
+                    marginBottom: "5px",
+                }}
+            >
+                {label}
+            </p>
+            <p
+                style={{
+                    color: "#455B50",
+                    fontWeight: "600",
+                    marginBottom: "0",
+                    overflowWrap: "anywhere",
+                }}
+            >
+                {value || "Not provided"}
+            </p>
+        </div>
+    );
+}
+
 function ClinicMotherProfile() {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -150,20 +176,6 @@ function ClinicMotherProfile() {
         fontSize: "0.9rem",
         marginBottom: "5px",
     };
-
-    const valueStyle = {
-        color: colors.green,
-        fontWeight: "600",
-        marginBottom: "0",
-        overflowWrap: "anywhere",
-    };
-
-    const InfoItem = ({ label, value }) => (
-        <div className="col-md-6 mb-3">
-            <p style={labelStyle}>{label}</p>
-            <p style={valueStyle}>{value || "Not provided"}</p>
-        </div>
-    );
 
     const getStatusStyle = (status) => {
         if (status === "completed") {

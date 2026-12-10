@@ -54,7 +54,11 @@ function ClinicalHistory() {
     };
 
     useEffect(() => {
-        fetchClinicalHistory();
+        const timeoutId = window.setTimeout(() => {
+            fetchClinicalHistory();
+        }, 0);
+
+        return () => window.clearTimeout(timeoutId);
     }, []);
 
     const formatDate = (date) => {

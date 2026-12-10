@@ -2,7 +2,7 @@
 import os
 import re
 import base64
-import json
+import json as json_module
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from urllib import request as urllib_request

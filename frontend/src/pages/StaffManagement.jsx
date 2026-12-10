@@ -53,7 +53,11 @@ function StaffManagement() {
     };
 
     useEffect(() => {
-        loadStaff();
+        const timeoutId = window.setTimeout(() => {
+            loadStaff();
+        }, 0);
+
+        return () => window.clearTimeout(timeoutId);
     }, []);
 
     const handleChange = (e) => {

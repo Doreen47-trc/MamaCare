@@ -44,7 +44,11 @@ function ClinicDashboard() {
     };
 
     useEffect(() => {
-        fetchDashboard();
+        const timeoutId = window.setTimeout(() => {
+            fetchDashboard();
+        }, 0);
+
+        return () => window.clearTimeout(timeoutId);
     }, []);
 
     const statistics = [

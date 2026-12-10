@@ -54,7 +54,11 @@ function ClinicAppointments() {
     };
 
     useEffect(() => {
-        fetchAppointments();
+        const timeoutId = window.setTimeout(() => {
+            fetchAppointments();
+        }, 0);
+
+        return () => window.clearTimeout(timeoutId);
     }, []);
 
     const handleRefresh = () => {

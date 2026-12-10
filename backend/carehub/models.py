@@ -1,6 +1,11 @@
 
 from django.db import models
+from django.conf import settings
 
+
+# =====================================================
+# HEALTH FACILITY
+# =====================================================
 
 class HealthFacility(models.Model):
 
@@ -35,6 +40,10 @@ class HealthFacility(models.Model):
     def __str__(self):
         return self.name
 
+
+# =====================================================
+# HEALTHCARE STAFF
+# =====================================================
 
 class HealthcareStaff(models.Model):
 
@@ -73,3 +82,47 @@ class HealthcareStaff(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.staff_role}"
+
+
+# =====================================================
+# MOTHER FACILITY REGISTRATION
+# =====================================================
+
+class FacilityRegistration(models.Model):
+
+    mother = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='facility_registrations'
+    )
+
+    facility = models.ForeignKey(
+        HealthFacility,
+        on_delete=models.CASCADE,
+        related_name='mother_registrations'
+    )
+
+    registered_by = models.ForeignKey(
+        HealthcareStaff,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='registrations_created'
+    )
+
+    registration_date = models.DateField(auto_now_add=True)
+
+    is_active = models.BooleanField(default=True)
+
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['mother', 'facility'],
+                name='unique_mother_facility_registration'
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.mother.username} - {self.facility.name}"

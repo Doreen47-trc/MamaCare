@@ -1,227 +1,468 @@
 
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import api from '../api/axios';
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import api from "../api/axios";
 
 function Profile() {
-  const navigate = useNavigate();
+    const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({
-    full_name: '',
-    date_of_birth: '',
-    county: '',
-    town: '',
-    emergency_contact_name: '',
-    emergency_contact_phone: '',
-  });
+    const [formData, setFormData] = useState({
+        full_name: "",
+        date_of_birth: "",
+        county: "",
+        town: "",
+        emergency_contact_name: "",
+        emergency_contact_phone: "",
+    });
 
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [message, setMessage] = useState("");
+    const [error, setError] = useState("");
 
-  useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        const response = await api.get('profiles/me/');
-
-        setFormData({
-          full_name: response.data.full_name || '',
-          date_of_birth: response.data.date_of_birth || '',
-          county: response.data.county || '',
-          town: response.data.town || '',
-          emergency_contact_name:
-            response.data.emergency_contact_name || '',
-          emergency_contact_phone:
-            response.data.emergency_contact_phone || '',
-        });
-      } catch (err) {
-        console.error('Profile loading error:', err);
-        setError('Unable to load your profile.');
-      } finally {
-        setLoading(false);
-      }
+    const colors = {
+        green: "#455B50",
+        sage: "#8EAD98",
+        sageLight: "#EAF2EC",
+        pink: "#D98CA6",
+        pinkLight: "#F9EAF0",
+        lavender: "#B9A5D4",
+        lavenderLight: "#F0EBF7",
+        muted: "#718078",
+        background: "#FFFDF9",
     };
 
-    fetchProfile();
-  }, []);
+    const inputStyle = {
+        borderRadius: "10px",
+        padding: "11px 13px",
+        border: "1px solid #E5EAE5",
+    };
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
+    const labelStyle = {
+        color: colors.green,
+        fontWeight: "600",
+        marginBottom: "7px",
+    };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+    useEffect(() => {
+        const fetchProfile = async () => {
+            try {
+                const response = await api.get("profiles/me/");
 
-    setSaving(true);
-    setMessage('');
-    setError('');
+                setFormData({
+                    full_name: response.data.full_name || "",
+                    date_of_birth: response.data.date_of_birth || "",
+                    county: response.data.county || "",
+                    town: response.data.town || "",
+                    emergency_contact_name:
+                        response.data.emergency_contact_name || "",
+                    emergency_contact_phone:
+                        response.data.emergency_contact_phone || "",
+                });
+            } catch (err) {
+                console.error("Profile loading error:", err);
 
-    try {
-      await api.patch('profiles/me/', formData);
-      setMessage('Your profile has been updated successfully! ❤️');
-    } catch (err) {
-      console.error('Profile update error:', err);
-      setError('Unable to update your profile. Please try again.');
-    } finally {
-      setSaving(false);
-    }
-  };
+                setError(
+                    err.response?.data?.detail ||
+                    "Unable to load your profile. Please try again."
+                );
+            } finally {
+                setLoading(false);
+            }
+        };
 
-  if (loading) {
-    return (
-      <div className="container py-5 text-center">
-        Loading your profile...
-      </div>
-    );
-  }
+        fetchProfile();
+    }, []);
 
-  return (
-    <div className="min-vh-100 bg-light">
-      <nav className="navbar bg-white shadow-sm px-4 py-3">
-        <span className="navbar-brand fw-bold text-danger fs-4">
-          Mama Care ❤️
-        </span>
+    const handleChange = (e) => {
+        setFormData((previous) => ({
+            ...previous,
+            [e.target.name]: e.target.value,
+        }));
 
-        <button
-          className="btn btn-outline-secondary rounded-pill px-4"
-          onClick={() => navigate('/mother-dashboard')}
-        >
-          Back to Dashboard
-        </button>
-      </nav>
+        setMessage("");
+    };
 
-      <main className="container py-5">
-        <div className="row justify-content-center">
-          <div className="col-lg-8">
-            <div className="card border-0 shadow-sm rounded-4">
-              <div className="card-body p-4 p-md-5">
+    const handleSubmit = async (e) => {
+        e.preventDefault();
 
-                <h2 className="fw-bold text-danger mb-2">
-                  My Personal Profile 🌸
-                </h2>
+        setSaving(true);
+        setMessage("");
+        setError("");
 
-                <p className="text-secondary mb-4">
-                  Keep your personal information up to date.
+        try {
+            await api.patch("profiles/me/", formData);
+
+            setMessage("Your profile has been updated successfully! 💚");
+        } catch (err) {
+            console.error("Profile update error:", err);
+
+            const data = err.response?.data;
+
+            if (data && typeof data === "object") {
+                setError(
+                    data.detail ||
+                    Object.entries(data)
+                        .map(([field, messages]) =>
+                            `${field}: ${
+                                Array.isArray(messages)
+                                    ? messages.join(", ")
+                                    : messages
+                            }`
+                        )
+                        .join(" | ") ||
+                    "Unable to update your profile. Please try again."
+                );
+            } else {
+                setError("Unable to update your profile. Please try again.");
+            }
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    if (loading) {
+        return (
+            <div
+                className="container py-5 text-center"
+                style={{ background: colors.background }}
+            >
+                <div
+                    className="spinner-border"
+                    style={{ color: colors.sage }}
+                ></div>
+
+                <p className="mt-3" style={{ color: colors.muted }}>
+                    Loading your profile...
                 </p>
+            </div>
+        );
+    }
 
+    return (
+        <div
+            style={{
+                background: colors.background,
+                minHeight: "100vh",
+            }}
+        >
+            <div className="container py-4 py-md-5">
+
+                {/* Back button */}
+                <button
+                    className="btn rounded-3 mb-4 px-3"
+                    onClick={() => navigate("/mother-dashboard")}
+                    style={{
+                        background: colors.sageLight,
+                        color: colors.green,
+                        border: "none",
+                        fontWeight: "600",
+                    }}
+                >
+                    ← Back to My Home
+                </button>
+
+                {/* Page heading */}
+                <div className="mb-4">
+                    <p
+                        className="fw-semibold mb-1"
+                        style={{ color: colors.pink }}
+                    >
+                        MAMA CARE · YOUR PERSONAL DETAILS
+                    </p>
+
+                    <h2
+                        className="fw-bold mb-2"
+                        style={{ color: colors.green }}
+                    >
+                        My Personal Profile 🌸
+                    </h2>
+
+                    <p style={{ color: colors.muted }}>
+                        Keep your personal information and emergency
+                        contact details up to date.
+                    </p>
+                </div>
+
+                {/* Profile introduction */}
+                <div
+                    className="card border-0 shadow-sm rounded-4 mb-4"
+                    style={{ background: colors.sageLight }}
+                >
+                    <div className="card-body p-4">
+                        <div className="d-flex align-items-center gap-3">
+                            <div
+                                className="rounded-circle d-flex align-items-center justify-content-center"
+                                style={{
+                                    width: "65px",
+                                    height: "65px",
+                                    background: "#FFFFFF",
+                                    fontSize: "2rem",
+                                    flexShrink: 0,
+                                }}
+                            >
+                                👩
+                            </div>
+
+                            <div>
+                                <h5
+                                    className="fw-bold mb-1"
+                                    style={{ color: colors.green }}
+                                >
+                                    {formData.full_name || "Welcome, Mama!"}
+                                </h5>
+
+                                <p
+                                    className="mb-0 small"
+                                    style={{ color: colors.muted }}
+                                >
+                                    Your information helps us support your
+                                    maternal healthcare journey.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Messages */}
                 {message && (
-                  <div className="alert alert-success">
-                    {message}
-                  </div>
+                    <div
+                        className="alert border-0 rounded-4"
+                        style={{
+                            background: colors.sageLight,
+                            color: colors.green,
+                        }}
+                    >
+                        {message}
+                    </div>
                 )}
 
                 {error && (
-                  <div className="alert alert-danger">
-                    {error}
-                  </div>
+                    <div className="alert alert-danger rounded-4">
+                        {error}
+                    </div>
                 )}
 
-                <form onSubmit={handleSubmit}>
-                  <div className="mb-3">
-                    <label className="form-label fw-semibold">
-                      Full Name
-                    </label>
-                    <input
-                      type="text"
-                      name="full_name"
-                      className="form-control"
-                      value={formData.full_name}
-                      onChange={handleChange}
-                      required
-                    />
-                  </div>
+                {/* Profile form */}
+                <div className="card border-0 shadow-sm rounded-4">
+                    <div className="card-body p-3 p-md-5">
 
-                  <div className="mb-3">
-                    <label className="form-label fw-semibold">
-                      Date of Birth
-                    </label>
-                    <input
-                      type="date"
-                      name="date_of_birth"
-                      className="form-control"
-                      value={formData.date_of_birth}
-                      onChange={handleChange}
-                    />
-                  </div>
+                        <form onSubmit={handleSubmit}>
 
-                  <div className="mb-3">
-                    <label className="form-label fw-semibold">
-                      County
-                    </label>
-                    <input
-                      type="text"
-                      name="county"
-                      className="form-control"
-                      value={formData.county}
-                      onChange={handleChange}
-                    />
-                  </div>
+                            {/* Personal information */}
+                            <div className="mb-4">
+                                <div className="d-flex align-items-center gap-3 mb-4">
+                                    <div
+                                        className="rounded-3 d-flex align-items-center justify-content-center"
+                                        style={{
+                                            width: "45px",
+                                            height: "45px",
+                                            background: colors.pinkLight,
+                                            fontSize: "1.4rem",
+                                        }}
+                                    >
+                                        👩
+                                    </div>
 
-                  <div className="mb-3">
-                    <label className="form-label fw-semibold">
-                      Town
-                    </label>
-                    <input
-                      type="text"
-                      name="town"
-                      className="form-control"
-                      value={formData.town}
-                      onChange={handleChange}
-                    />
-                  </div>
+                                    <div>
+                                        <h5
+                                            className="fw-bold mb-1"
+                                            style={{ color: colors.green }}
+                                        >
+                                            Personal Information
+                                        </h5>
 
-                  <hr className="my-4" />
+                                        <small style={{ color: colors.muted }}>
+                                            Your basic personal details.
+                                        </small>
+                                    </div>
+                                </div>
 
-                  <h5 className="fw-bold mb-3">
-                    Emergency Contact
-                  </h5>
+                                <div className="row g-3">
+                                    <div className="col-12">
+                                        <label
+                                            className="form-label"
+                                            style={labelStyle}
+                                        >
+                                            Full Name
+                                        </label>
 
-                  <div className="mb-3">
-                    <label className="form-label fw-semibold">
-                      Contact Person's Name
-                    </label>
-                    <input
-                      type="text"
-                      name="emergency_contact_name"
-                      className="form-control"
-                      value={formData.emergency_contact_name}
-                      onChange={handleChange}
-                    />
-                  </div>
+                                        <input
+                                            type="text"
+                                            name="full_name"
+                                            className="form-control"
+                                            style={inputStyle}
+                                            placeholder="Enter your full name"
+                                            value={formData.full_name}
+                                            onChange={handleChange}
+                                            required
+                                        />
+                                    </div>
 
-                  <div className="mb-4">
-                    <label className="form-label fw-semibold">
-                      Contact Phone Number
-                    </label>
-                    <input
-                      type="tel"
-                      name="emergency_contact_phone"
-                      className="form-control"
-                      value={formData.emergency_contact_phone}
-                      onChange={handleChange}
-                    />
-                  </div>
+                                    <div className="col-md-6">
+                                        <label
+                                            className="form-label"
+                                            style={labelStyle}
+                                        >
+                                            Date of Birth
+                                        </label>
 
-                  <button
-                    type="submit"
-                    className="btn btn-danger rounded-pill px-5"
-                    disabled={saving}
-                  >
-                    {saving ? 'Saving...' : 'Save Changes'}
-                  </button>
-                </form>
+                                        <input
+                                            type="date"
+                                            name="date_of_birth"
+                                            className="form-control"
+                                            style={inputStyle}
+                                            value={formData.date_of_birth}
+                                            onChange={handleChange}
+                                            max={new Date().toISOString().split("T")[0]}
+                                        />
+                                    </div>
 
-              </div>
+                                    <div className="col-md-6">
+                                        <label
+                                            className="form-label"
+                                            style={labelStyle}
+                                        >
+                                            County
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            name="county"
+                                            className="form-control"
+                                            style={inputStyle}
+                                            placeholder="Enter your county"
+                                            value={formData.county}
+                                            onChange={handleChange}
+                                        />
+                                    </div>
+
+                                    <div className="col-12">
+                                        <label
+                                            className="form-label"
+                                            style={labelStyle}
+                                        >
+                                            Town
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            name="town"
+                                            className="form-control"
+                                            style={inputStyle}
+                                            placeholder="Enter your town"
+                                            value={formData.town}
+                                            onChange={handleChange}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr style={{ borderColor: "#E5EAE5" }} />
+
+                            {/* Emergency contact */}
+                            <div className="my-4">
+                                <div className="d-flex align-items-center gap-3 mb-4">
+                                    <div
+                                        className="rounded-3 d-flex align-items-center justify-content-center"
+                                        style={{
+                                            width: "45px",
+                                            height: "45px",
+                                            background: colors.lavenderLight,
+                                            fontSize: "1.4rem",
+                                        }}
+                                    >
+                                        📞
+                                    </div>
+
+                                    <div>
+                                        <h5
+                                            className="fw-bold mb-1"
+                                            style={{ color: colors.green }}
+                                        >
+                                            Emergency Contact
+                                        </h5>
+
+                                        <small style={{ color: colors.muted }}>
+                                            Someone who can be contacted when
+                                            you need assistance.
+                                        </small>
+                                    </div>
+                                </div>
+
+                                <div className="row g-3">
+                                    <div className="col-md-6">
+                                        <label
+                                            className="form-label"
+                                            style={labelStyle}
+                                        >
+                                            Contact Person's Name
+                                        </label>
+
+                                        <input
+                                            type="text"
+                                            name="emergency_contact_name"
+                                            className="form-control"
+                                            style={inputStyle}
+                                            placeholder="Enter contact person's name"
+                                            value={formData.emergency_contact_name}
+                                            onChange={handleChange}
+                                        />
+                                    </div>
+
+                                    <div className="col-md-6">
+                                        <label
+                                            className="form-label"
+                                            style={labelStyle}
+                                        >
+                                            Contact Phone Number
+                                        </label>
+
+                                        <input
+                                            type="tel"
+                                            name="emergency_contact_phone"
+                                            className="form-control"
+                                            style={inputStyle}
+                                            placeholder="Enter phone number"
+                                            value={formData.emergency_contact_phone}
+                                            onChange={handleChange}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Save button */}
+                            <div className="mt-4 pt-3">
+                                <button
+                                    type="submit"
+                                    className="btn rounded-pill px-5 py-2"
+                                    disabled={saving}
+                                    style={{
+                                        background: colors.green,
+                                        color: "#FFFFFF",
+                                        border: "none",
+                                        fontWeight: "600",
+                                    }}
+                                >
+                                    {saving ? "Saving..." : "Save Changes 💚"}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                {/* Footer */}
+                <div className="text-center mt-5">
+                    <p
+                        className="small"
+                        style={{ color: colors.muted }}
+                    >
+                        Mama Care · Caring for mothers, nurturing tomorrow.
+                    </p>
+                </div>
             </div>
-          </div>
         </div>
-      </main>
-    </div>
-  );
+    );
 }
 
 export default Profile;

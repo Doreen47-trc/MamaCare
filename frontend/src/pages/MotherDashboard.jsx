@@ -11,6 +11,22 @@ function MotherDashboard() {
     const [pregnancy, setPregnancy] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    const colors = {
+        pink: "#D98CA6",
+        pinkLight: "#F9EAF0",
+        green: "#8EAD98",
+        greenLight: "#EAF2EC",
+        lavender: "#B9A5D4",
+        lavenderLight: "#F0EBF7",
+        cream: "#FFFDF9",
+        dark: "#455B50",
+        muted: "#718078",
+        white: "#FFFFFF",
+        danger: "#B94A48",
+        dangerLight: "#FCEAEA",
+    };
 
     useEffect(() => {
         const fetchDashboardData = async () => {
@@ -19,17 +35,11 @@ function MotherDashboard() {
                 setProfile(profileResponse.data);
 
                 try {
-                    const pregnancyResponse = await api.get(
-                        "pregnancy/progress/"
-                    );
-
+                    const pregnancyResponse = await api.get("pregnancy/progress/");
                     setPregnancy(pregnancyResponse.data);
                 } catch (pregnancyError) {
                     if (pregnancyError.response?.status !== 404) {
-                        console.error(
-                            "Pregnancy information error:",
-                            pregnancyError
-                        );
+                        console.error("Pregnancy error:", pregnancyError);
                     }
                 }
             } catch (err) {
@@ -43,34 +53,80 @@ function MotherDashboard() {
         fetchDashboardData();
     }, []);
 
+    const handleLogout = () => {
+        authService.logout();
+        navigate("/login");
+    };
+
+    const goTo = (path) => {
+        setMenuOpen(false);
+        navigate(path);
+    };
+
+    const navLinks = [
+        { label: "Dashboard", path: "/mother-dashboard", icon: "🏠" },
+        { label: "My Profile", path: "/profile", icon: "👤" },
+        { label: "Pregnancy", path: "/pregnancy-tracker", icon: "🤰" },
+        { label: "Appointments", path: "/appointments", icon: "📅" },
+        { label: "Danger Signs", path: "/danger-signs", icon: "🚨" },
+        { label: "Nutrition", path: "/nutrition-guide", icon: "🥗" },
+        { label: "Resources", path: "/resources", icon: "📚" },
+    ];
+
     const dashboardCards = [
+        {
+            icon: "🚨",
+            title: "Pregnancy Danger Signs",
+            description: "Recognise warning signs during pregnancy, labour and after birth.",
+            button: "View Danger Signs",
+            path: "/danger-signs",
+            color: colors.danger,
+            light: colors.dangerLight,
+        },
         {
             icon: "🤰",
             title: "Pregnancy Tracker",
-            description: "Follow your pregnancy week by week.",
-            button: "View Pregnancy Tracker",
+            description: "Follow your pregnancy journey week by week.",
+            button: "View Tracker",
             path: "/pregnancy-tracker",
+            color: colors.green,
+            light: colors.greenLight,
+        },
+        {
+            icon: "🩺",
+            title: "Clinical History",
+            description: "View your antenatal visits and medical records.",
+            button: "View Records",
+            path: "/clinical-history",
+            color: colors.green,
+            light: colors.greenLight,
         },
         {
             icon: "🌸",
             title: "Trimester Guide",
-            description: "Learn about changes during each trimester.",
-            button: "Explore Trimester Guide",
+            description: "Understand the changes in each trimester.",
+            button: "Explore Guide",
             path: "/trimester-guide",
+            color: colors.pink,
+            light: colors.pinkLight,
         },
         {
             icon: "🥗",
-            title: "Nutrition & Healthy Eating",
+            title: "Nutrition",
             description: "Discover healthy foods and nutrition tips.",
-            button: "Explore Nutrition Guide",
+            button: "Explore Nutrition",
             path: "/nutrition-guide",
+            color: colors.green,
+            light: colors.greenLight,
         },
         {
             icon: "💊",
-            title: "Pregnancy Supplements",
+            title: "Supplements",
             description: "Learn about important pregnancy supplements.",
-            button: "View Supplements Guide",
+            button: "View Supplements",
             path: "/supplements",
+            color: colors.pink,
+            light: colors.pinkLight,
         },
         {
             icon: "📅",
@@ -78,6 +134,8 @@ function MotherDashboard() {
             description: "Keep track of your clinic appointments.",
             button: "View Appointments",
             path: "/appointments",
+            color: colors.green,
+            light: colors.greenLight,
         },
         {
             icon: "📚",
@@ -85,6 +143,8 @@ function MotherDashboard() {
             description: "Access helpful maternal health information.",
             button: "Explore Resources",
             path: "/resources",
+            color: colors.lavender,
+            light: colors.lavenderLight,
         },
         {
             icon: "🔔",
@@ -92,35 +152,29 @@ function MotherDashboard() {
             description: "Stay updated with important reminders.",
             button: "View Reminders",
             path: "/reminders",
-        },
-        {
-            icon: "👤",
-            title: "My Profile",
-            description: "View and manage your personal information.",
-            button: "View Profile",
-            path: "/profile",
+            color: colors.pink,
+            light: colors.pinkLight,
         },
         {
             icon: "🤱",
             title: "Motherhood Support",
-            description: "Get guidance on baby care, breastfeeding and your wellbeing.",
-            button: "Explore Motherhood Support",
+            description: "Guidance on baby care and your wellbeing.",
+            button: "Get Support",
             path: "/support",
+            color: colors.lavender,
+            light: colors.lavenderLight,
         },
     ];
-
-    const handleLogout = () => {
-        authService.logout();
-        navigate("/login");
-    };
 
     if (loading) {
         return (
             <div className="container text-center py-5">
-                <div className="spinner-border text-success" role="status">
-                    <span className="visually-hidden">Loading...</span>
-                </div>
-                <p className="mt-3">Loading your dashboard...</p>
+                <div
+                    className="spinner-border"
+                    style={{ color: colors.pink }}
+                    role="status"
+                />
+                <p className="mt-3 text-muted">Loading your dashboard...</p>
             </div>
         );
     }
@@ -139,181 +193,327 @@ function MotherDashboard() {
         );
     }
 
-    return (
-        <div className="container py-5">
+    const progress = Math.min(
+        Math.max(Number(pregnancy?.progress_percentage) || 0, 0),
+        100
+    );
 
-            {/* Welcome Section */}
-            <div className="d-flex justify-content-between align-items-center flex-wrap mb-4">
-                <div>
-                    <h2 className="fw-bold text-success">
-                        Welcome, {profile?.full_name || "Mama"} 💚
+    return (
+        <div style={{ backgroundColor: colors.cream, minHeight: "100vh" }}>
+
+            {/* NAVIGATION BAR */}
+            <nav
+                className="navbar navbar-expand-lg sticky-top shadow-sm"
+                style={{ backgroundColor: colors.white }}
+            >
+                <div className="container py-2">
+
+                    <button
+                        className="navbar-brand btn border-0 fw-bold fs-3 p-0"
+                        style={{ color: colors.dark }}
+                        onClick={() => goTo("/mother-dashboard")}
+                    >
+                        Mama <span style={{ color: colors.pink }}>Care</span> 💗
+                    </button>
+
+                    <button
+                        className="navbar-toggler"
+                        type="button"
+                        onClick={() => setMenuOpen(!menuOpen)}
+                        aria-label="Toggle navigation"
+                        aria-expanded={menuOpen}
+                    >
+                        <span className="navbar-toggler-icon"></span>
+                    </button>
+
+                    <div
+                        className={`collapse navbar-collapse ${menuOpen ? "show" : ""}`}
+                    >
+                        <ul className="navbar-nav ms-auto align-items-lg-center gap-lg-2 mt-3 mt-lg-0">
+                            {navLinks.map((link) => (
+                                <li className="nav-item" key={link.path}>
+                                    <button
+                                        className="nav-link btn border-0 px-2"
+                                        style={{
+                                            color: colors.dark,
+                                            whiteSpace: "nowrap",
+                                        }}
+                                        onClick={() => goTo(link.path)}
+                                    >
+                                        <span className="me-1">{link.icon}</span>
+                                        {link.label}
+                                    </button>
+                                </li>
+                            ))}
+
+                            <li className="nav-item ms-lg-2">
+                                <button
+                                    className="btn rounded-pill px-3 text-white"
+                                    style={{ backgroundColor: colors.pink }}
+                                    onClick={handleLogout}
+                                >
+                                    Logout
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+            <div className="container py-4 py-md-5">
+
+                {/* WELCOME SECTION */}
+                <div className="mb-4">
+                    <span
+                        className="fw-bold small"
+                        style={{ color: colors.pink, letterSpacing: "3px" }}
+                    >
+                        MAMA CARE
+                    </span>
+
+                    <h2 className="fw-bold mt-2 mb-2" style={{ color: colors.dark }}>
+                        Welcome, {profile?.full_name || "Mama"} 💗
                     </h2>
-                    <p className="text-muted">
-                        Your maternal health journey starts here.
+
+                    <p className="mb-0" style={{ color: colors.muted }}>
+                        Your health, your baby, our priority.
                     </p>
                 </div>
 
-                <button
-                    className="btn btn-outline-danger"
-                    onClick={handleLogout}
+                {/* MY PROFILE */}
+                <div
+                    className="card border-0 shadow-sm mb-5"
+                    style={{ borderRadius: "18px" }}
                 >
-                    Logout
-                </button>
-            </div>
-
-            {/* Pregnancy Journey */}
-            <div className="card shadow-sm border-0 mb-5">
-                <div className="card-body p-4">
-                    <h4 className="fw-bold text-success">
-                        Your Pregnancy Journey 🤰
-                    </h4>
-
-                    {pregnancy ? (
-                        <>
-                            <p>
-                                You are currently in week{" "}
-                                <strong>
-                                    {pregnancy.pregnancy_week}
-                                </strong>{" "}
-                                of pregnancy.
-                            </p>
-
-                            <p>
-                                <strong>Trimester:</strong>{" "}
-                                {pregnancy.trimester}
-                            </p>
-
-                            <p>
-                                <strong>Estimated Due Date:</strong>{" "}
-                                {pregnancy.due_date}
-                            </p>
-
-                            <div
-                                className="progress mb-3"
-                                style={{ height: "12px" }}
-                            >
-                                <div
-                                    className="progress-bar bg-success"
-                                    role="progressbar"
-                                    style={{
-                                        width: `${Math.min(
-                                            Math.max(
-                                                pregnancy.progress_percentage || 0,
-                                                0
-                                            ),
-                                            100
-                                        )}%`,
-                                    }}
-                                    aria-valuenow={
-                                        pregnancy.progress_percentage || 0
-                                    }
-                                    aria-valuemin="0"
-                                    aria-valuemax="100"
-                                ></div>
+                    <div className="card-body p-4 p-md-5">
+                        <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                            <div>
+                                <h4 className="fw-bold mb-1" style={{ color: colors.dark }}>
+                                    My Profile 👤
+                                </h4>
+                                <p className="mb-0" style={{ color: colors.muted }}>
+                                    Your personal information.
+                                </p>
                             </div>
 
                             <button
-                                className="btn btn-success"
-                                onClick={() =>
-                                    navigate("/pregnancy-tracker")
-                                }
+                                className="btn rounded-pill px-4 text-white"
+                                style={{ backgroundColor: colors.pink }}
+                                onClick={() => navigate("/profile")}
                             >
-                                View Pregnancy Tracker
+                                Edit Profile
                             </button>
-                        </>
-                    ) : (
-                        <>
-                            <p>
-                                You have not registered your pregnancy yet.
-                                Register your last menstrual period date to
-                                start tracking your pregnancy.
-                            </p>
+                        </div>
 
-                            <button
-                                className="btn btn-success"
-                                onClick={() =>
-                                    navigate("/register-pregnancy")
-                                }
-                            >
-                                Register My Pregnancy
-                            </button>
-                        </>
-                    )}
+                        <div className="row g-3">
+                            {[
+                                ["Full Name", profile?.full_name],
+                                ["Date of Birth", profile?.date_of_birth],
+                                ["County", profile?.county],
+                                ["Town", profile?.town],
+                            ].map(([label, value]) => (
+                                <div className="col-md-6" key={label}>
+                                    <div
+                                        className="p-3 rounded-3 h-100"
+                                        style={{ backgroundColor: colors.greenLight }}
+                                    >
+                                        <small style={{ color: colors.muted }}>
+                                            {label}
+                                        </small>
+                                        <p className="fw-semibold mb-0" style={{ color: colors.dark }}>
+                                            {value || "Not provided"}
+                                        </p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            {/* Dashboard Cards */}
-            <h4 className="fw-bold mb-4">
-                Explore Mama Care
-            </h4>
-
-            <div className="row g-4">
-                {dashboardCards.map((card, index) => (
-                    <div className="col-md-6 col-lg-4" key={index}>
-                        <div className="card h-100 shadow-sm border-0">
-                            <div className="card-body p-4">
-                                <h1 className="mb-3">
-                                    {card.icon}
-                                </h1>
-
-                                <h5 className="fw-bold">
-                                    {card.title}
-                                </h5>
-
-                                <p className="text-muted">
-                                    {card.description}
-                                </p>
-
-                                <button
-                                    className="btn btn-outline-success w-100 mt-2"
-                                    onClick={() =>
-                                        navigate(card.path)
-                                    }
+                {/* PREGNANCY JOURNEY */}
+                <div className="card border-0 shadow-sm mb-5" style={{ borderRadius: "20px" }}>
+                    <div
+                        className="card-body p-4 p-md-5"
+                        style={{
+                            background: `linear-gradient(120deg, ${colors.greenLight}, #F8FAF7)`,
+                            borderRadius: "20px",
+                        }}
+                    >
+                        <div className="row align-items-center g-4">
+                            <div className="col-lg-8">
+                                <span
+                                    className="badge rounded-pill px-3 py-2 mb-3"
+                                    style={{ backgroundColor: colors.white, color: colors.dark }}
                                 >
-                                    {card.button}
-                                </button>
+                                    YOUR JOURNEY
+                                </span>
+
+                                <h3 className="fw-bold mb-3" style={{ color: colors.dark }}>
+                                    Your Pregnancy Journey 🤰
+                                </h3>
+
+                                {pregnancy ? (
+                                    <>
+                                        <p style={{ color: colors.muted }}>
+                                            Every step matters. Keep taking care of yourself
+                                            and your little one.
+                                        </p>
+
+                                        <div className="row g-3 mb-4">
+                                            <div className="col-sm-4">
+                                                <div className="bg-white rounded-3 p-3 h-100">
+                                                    <small className="text-muted">Pregnancy week</small>
+                                                    <h4 className="fw-bold mb-0" style={{ color: colors.dark }}>
+                                                        {pregnancy.pregnancy_week}
+                                                    </h4>
+                                                </div>
+                                            </div>
+
+                                            <div className="col-sm-4">
+                                                <div className="bg-white rounded-3 p-3 h-100">
+                                                    <small className="text-muted">Trimester</small>
+                                                    <h5 className="fw-bold mb-0 mt-1" style={{ color: colors.dark }}>
+                                                        {pregnancy.trimester}
+                                                    </h5>
+                                                </div>
+                                            </div>
+
+                                            <div className="col-sm-4">
+                                                <div className="bg-white rounded-3 p-3 h-100">
+                                                    <small className="text-muted">Estimated due date</small>
+                                                    <h6 className="fw-bold mb-0 mt-2" style={{ color: colors.dark }}>
+                                                        {pregnancy.due_date}
+                                                    </h6>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="d-flex justify-content-between mb-2">
+                                            <small className="fw-semibold" style={{ color: colors.dark }}>
+                                                Pregnancy progress
+                                            </small>
+                                            <small className="fw-bold" style={{ color: colors.dark }}>
+                                                {progress}%
+                                            </small>
+                                        </div>
+
+                                        <div
+                                            className="progress mb-4"
+                                            style={{
+                                                height: "12px",
+                                                borderRadius: "20px",
+                                                backgroundColor: "#D4E3D7",
+                                            }}
+                                        >
+                                            <div
+                                                className="progress-bar"
+                                                style={{
+                                                    width: `${progress}%`,
+                                                    backgroundColor: colors.green,
+                                                }}
+                                            />
+                                        </div>
+
+                                        <button
+                                            className="btn rounded-pill px-4 text-white"
+                                            style={{ backgroundColor: colors.dark }}
+                                            onClick={() => navigate("/pregnancy-tracker")}
+                                        >
+                                            View Pregnancy Tracker →
+                                        </button>
+                                    </>
+                                ) : (
+                                    <>
+                                        <p style={{ color: colors.muted }}>
+                                            You haven't registered your pregnancy yet.
+                                            Register your last menstrual period date to
+                                            begin tracking your journey.
+                                        </p>
+
+                                        <button
+                                            className="btn rounded-pill px-4 text-white"
+                                            style={{ backgroundColor: colors.dark }}
+                                            onClick={() => navigate("/register-pregnancy")}
+                                        >
+                                            Register My Pregnancy
+                                        </button>
+                                    </>
+                                )}
+                            </div>
+
+                            <div className="col-lg-4 text-center">
+                                <div style={{ fontSize: "95px" }}>🤰</div>
+                                <p className="fw-semibold mb-0" style={{ color: colors.dark }}>
+                                    Every mother deserves care.
+                                </p>
+                                <span style={{ color: colors.pink, fontSize: "25px" }}>
+                                    ♥
+                                </span>
                             </div>
                         </div>
                     </div>
-                ))}
-            </div>
-
-            {/* Profile Information */}
-            <div className="card shadow-sm border-0 mt-5">
-                <div className="card-body p-4">
-                    <h4 className="fw-bold text-success mb-3">
-                        My Profile
-                    </h4>
-
-                    <p>
-                        <strong>Full Name:</strong>{" "}
-                        {profile?.full_name || "Not provided"}
-                    </p>
-
-                    <p>
-                        <strong>Date of Birth:</strong>{" "}
-                        {profile?.date_of_birth || "Not provided"}
-                    </p>
-
-                    <p>
-                        <strong>County:</strong>{" "}
-                        {profile?.county || "Not provided"}
-                    </p>
-
-                    <p>
-                        <strong>Town:</strong>{" "}
-                        {profile?.town || "Not provided"}
-                    </p>
-
-                    <button
-                        className="btn btn-success"
-                        onClick={() => navigate("/profile")}
-                    >
-                        Manage My Profile
-                    </button>
                 </div>
-            </div>
 
+                {/* DASHBOARD CARDS */}
+                <div className="mb-4">
+                    <h4 className="fw-bold mb-1" style={{ color: colors.dark }}>
+                        Explore Mama Care
+                    </h4>
+                    <p style={{ color: colors.muted }}>
+                        Everything you need for your maternal health journey.
+                    </p>
+                </div>
+
+                <div className="row g-4">
+                    {dashboardCards.map((card) => (
+                        <div className="col-sm-6 col-lg-4" key={card.path}>
+                            <div
+                                className="card h-100 border-0 shadow-sm"
+                                style={{ borderRadius: "18px" }}
+                            >
+                                <div className="card-body p-4 d-flex flex-column">
+                                    <div
+                                        className="rounded-3 d-flex align-items-center justify-content-center mb-3"
+                                        style={{
+                                            width: "58px",
+                                            height: "58px",
+                                            backgroundColor: card.light,
+                                            fontSize: "27px",
+                                        }}
+                                    >
+                                        {card.icon}
+                                    </div>
+
+                                    <h5 className="fw-bold" style={{ color: colors.dark }}>
+                                        {card.title}
+                                    </h5>
+
+                                    <p className="flex-grow-1" style={{ color: colors.muted }}>
+                                        {card.description}
+                                    </p>
+
+                                    <button
+                                        className="btn rounded-pill mt-2"
+                                        style={{
+                                            backgroundColor: card.light,
+                                            color: colors.dark,
+                                            border: `1px solid ${card.color}`,
+                                        }}
+                                        onClick={() => navigate(card.path)}
+                                    >
+                                        {card.button} →
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+
+                {/* FOOTER */}
+                <p className="text-center small mt-5 mb-0" style={{ color: colors.muted }}>
+                    Made with care ♥ Mama Care
+                </p>
+            </div>
         </div>
     );
 }

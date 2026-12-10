@@ -238,186 +238,528 @@ function Resources() {
     const [activeCategory, setActiveCategory] = useState("All");
     const [selectedResource, setSelectedResource] = useState(null);
 
+    const colors = {
+        green: "#455B50",
+        sage: "#8EAD98",
+        sageLight: "#EAF2EC",
+        pink: "#D98CA6",
+        pinkLight: "#F9EAF0",
+        lavender: "#B9A5D4",
+        lavenderLight: "#F0EBF7",
+        muted: "#718078",
+        background: "#FFFDF9",
+    };
+
     const categories = [
         "All",
         "Pregnancy",
         "Baby Care",
         "Breastfeeding",
         "Postpartum",
-        "Wellness"
+        "Wellness",
     ];
+
+    const categoryStyles = {
+        "Pregnancy": {
+            background: colors.sageLight,
+            color: colors.green,
+            icon: "🤰",
+        },
+        "Baby Care": {
+            background: colors.pinkLight,
+            color: "#A65F79",
+            icon: "🍼",
+        },
+        "Breastfeeding": {
+            background: colors.lavenderLight,
+            color: colors.green,
+            icon: "🤱",
+        },
+        "Postpartum": {
+            background: colors.pinkLight,
+            color: "#A65F79",
+            icon: "🌸",
+        },
+        "Wellness": {
+            background: colors.sageLight,
+            color: colors.green,
+            icon: "💚",
+        },
+    };
+
+    const getCategoryStyle = (category) =>
+        categoryStyles[category] || {
+            background: colors.sageLight,
+            color: colors.green,
+            icon: "📖",
+        };
 
     const filteredResources =
         activeCategory === "All"
             ? resources
             : resources.filter(
-                (resource) => resource.category === activeCategory
-            );
+                  (resource) => resource.category === activeCategory
+              );
+
+    const handleBack = () => {
+        setSelectedResource(null);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    const handleOpenResource = (resource) => {
+        setSelectedResource(resource);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    };
 
     return (
-        <div className="container py-5">
+        <div
+            style={{
+                background: colors.background,
+                minHeight: "100vh",
+            }}
+        >
+            <div className="container py-4 py-md-5">
 
-            {selectedResource ? (
+                {selectedResource ? (
+                    /* Individual article */
+                    <div>
+                        <button
+                            className="btn rounded-3 mb-4 px-3"
+                            onClick={handleBack}
+                            style={{
+                                background: colors.sageLight,
+                                color: colors.green,
+                                border: "none",
+                                fontWeight: "600",
+                            }}
+                        >
+                            ← Back to Resources
+                        </button>
 
-                <div>
-                    <button
-                        className="btn btn-outline-primary mb-4"
-                        onClick={() => setSelectedResource(null)}
-                    >
-                        ← Back to Resources
-                    </button>
-
-                    <div className="card border-0 shadow-sm">
-                        <div className="card-body p-4 p-md-5">
-
-                            <div className="display-4 mb-3">
-                                {selectedResource.icon}
-                            </div>
-
-                            <span className="badge bg-primary mb-3">
-                                {selectedResource.category}
-                            </span>
-
-                            <h2 className="fw-bold mb-3">
-                                {selectedResource.title}
-                            </h2>
-
-                            <p className="text-muted mb-4">
-                                {selectedResource.introduction}
-                            </p>
-
-                            {selectedResource.sections.map((section, index) => (
-                                <div className="mb-4" key={index}>
-                                    <h5 className="fw-bold">
-                                        {section.heading}
-                                    </h5>
-
-                                    <p className="text-muted">
-                                        {section.content}
-                                    </p>
+                        <div className="card border-0 shadow-sm rounded-4 overflow-hidden">
+                            <div
+                                className="p-4 p-md-5"
+                                style={{
+                                    background: getCategoryStyle(
+                                        selectedResource.category
+                                    ).background,
+                                }}
+                            >
+                                <div
+                                    className="rounded-4 d-flex align-items-center justify-content-center mb-4"
+                                    style={{
+                                        width: "85px",
+                                        height: "85px",
+                                        background: "#FFFFFF",
+                                        fontSize: "3rem",
+                                    }}
+                                >
+                                    {selectedResource.icon}
                                 </div>
-                            ))}
 
-                            <div className="alert alert-info">
-                                <strong>Remember:</strong>
-                                <p className="mb-0 mt-2">
-                                    {selectedResource.tip}
+                                <span
+                                    className="badge rounded-pill px-3 py-2 mb-3"
+                                    style={{
+                                        background: "#FFFFFF",
+                                        color: getCategoryStyle(
+                                            selectedResource.category
+                                        ).color,
+                                    }}
+                                >
+                                    {selectedResource.category}
+                                </span>
+
+                                <h2
+                                    className="fw-bold mb-3"
+                                    style={{ color: colors.green }}
+                                >
+                                    {selectedResource.title}
+                                </h2>
+
+                                <p
+                                    className="mb-0"
+                                    style={{
+                                        color: colors.muted,
+                                        lineHeight: "1.8",
+                                    }}
+                                >
+                                    {selectedResource.introduction}
                                 </p>
                             </div>
 
-                            <p className="small text-muted mt-4">
-                                This article provides general educational
-                                information and is not a substitute for
-                                professional medical advice.
-                            </p>
+                            <div className="card-body p-4 p-md-5">
+                                <h5
+                                    className="fw-bold mb-4"
+                                    style={{ color: colors.green }}
+                                >
+                                    What you need to know
+                                </h5>
 
-                            <button
-                                className="btn btn-primary"
-                                onClick={() => setSelectedResource(null)}
-                            >
-                                Back to Learning Resources
-                            </button>
+                                {selectedResource.sections.map(
+                                    (section, index) => (
+                                        <div
+                                            className="d-flex gap-3 mb-4"
+                                            key={index}
+                                        >
+                                            <div
+                                                className="rounded-circle d-flex align-items-center justify-content-center"
+                                                style={{
+                                                    width: "36px",
+                                                    height: "36px",
+                                                    flexShrink: 0,
+                                                    background: colors.sageLight,
+                                                    color: colors.green,
+                                                    fontWeight: "700",
+                                                }}
+                                            >
+                                                {index + 1}
+                                            </div>
 
-                        </div>
-                    </div>
-                </div>
+                                            <div>
+                                                <h6
+                                                    className="fw-bold mb-2"
+                                                    style={{ color: colors.green }}
+                                                >
+                                                    {section.heading}
+                                                </h6>
 
-            ) : (
-
-                <div>
-
-                    <div className="mb-5">
-                        <h2 className="fw-bold">
-                            Mother's Learning Resources
-                        </h2>
-
-                        <p className="text-muted">
-                            Knowledge and guidance for every stage of
-                            pregnancy and motherhood.
-                        </p>
-                    </div>
-
-                    <div className="card border-0 shadow-sm mb-4">
-                        <div className="card-body p-4">
-                            <h4 className="fw-bold">
-                                Welcome to your learning hub! 🌸
-                            </h4>
-
-                            <p className="mb-0">
-                                Explore helpful topics about pregnancy,
-                                childbirth, newborn care and your wellbeing.
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="d-flex flex-wrap gap-2 mb-4">
-                        {categories.map((category) => (
-                            <button
-                                key={category}
-                                className={`btn ${
-                                    activeCategory === category
-                                        ? "btn-primary"
-                                        : "btn-outline-primary"
-                                }`}
-                                onClick={() => setActiveCategory(category)}
-                            >
-                                {category}
-                            </button>
-                        ))}
-                    </div>
-
-                    <div className="row">
-
-                        {filteredResources.map((resource) => (
-                            <div
-                                className="col-md-6 col-lg-4 mb-4"
-                                key={resource.id}
-                            >
-                                <div className="card h-100 border-0 shadow-sm">
-                                    <div className="card-body p-4">
-
-                                        <div className="fs-1 mb-3">
-                                            {resource.icon}
+                                                <p
+                                                    className="mb-0"
+                                                    style={{
+                                                        color: colors.muted,
+                                                        lineHeight: "1.8",
+                                                    }}
+                                                >
+                                                    {section.content}
+                                                </p>
+                                            </div>
                                         </div>
+                                    )
+                                )}
 
-                                        <span className="badge bg-light text-primary mb-3">
-                                            {resource.category}
+                                {/* Article tip */}
+                                <div
+                                    className="rounded-4 p-4 mt-4"
+                                    style={{
+                                        background: colors.lavenderLight,
+                                    }}
+                                >
+                                    <div className="d-flex gap-3 align-items-start">
+                                        <span style={{ fontSize: "1.7rem" }}>
+                                            💡
                                         </span>
 
-                                        <h5 className="fw-bold">
-                                            {resource.title}
-                                        </h5>
+                                        <div>
+                                            <h6
+                                                className="fw-bold mb-2"
+                                                style={{ color: colors.green }}
+                                            >
+                                                Remember
+                                            </h6>
 
-                                        <p className="text-muted">
-                                            {resource.description}
-                                        </p>
+                                            <p
+                                                className="mb-0"
+                                                style={{
+                                                    color: colors.muted,
+                                                    lineHeight: "1.7",
+                                                }}
+                                            >
+                                                {selectedResource.tip}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
 
-                                        <button
-                                            className="btn btn-outline-primary btn-sm"
-                                            onClick={() =>
-                                                setSelectedResource(resource)
-                                            }
+                                <div
+                                    className="rounded-3 p-3 mt-4"
+                                    style={{
+                                        background: colors.sageLight,
+                                    }}
+                                >
+                                    <small style={{ color: colors.green }}>
+                                        This article provides general educational
+                                        information and is not a substitute for
+                                        professional medical advice.
+                                    </small>
+                                </div>
+
+                                <button
+                                    className="btn rounded-3 px-4 py-2 mt-4"
+                                    onClick={handleBack}
+                                    style={{
+                                        background: colors.green,
+                                        color: "#FFFFFF",
+                                        border: "none",
+                                        fontWeight: "600",
+                                    }}
+                                >
+                                    ← Back to Learning Resources
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                ) : (
+                    /* Resources overview */
+                    <div>
+
+                        {/* Page heading */}
+                        <div className="mb-4">
+                            <p
+                                className="fw-semibold mb-1"
+                                style={{ color: colors.pink }}
+                            >
+                                MAMA CARE · YOUR LEARNING HUB
+                            </p>
+
+                            <h2
+                                className="fw-bold mb-2"
+                                style={{ color: colors.green }}
+                            >
+                                Mother's Learning Resources 📚
+                            </h2>
+
+                            <p style={{ color: colors.muted }}>
+                                Knowledge and guidance for every stage of
+                                pregnancy and motherhood.
+                            </p>
+                        </div>
+
+                        {/* Introduction */}
+                        <div
+                            className="card border-0 shadow-sm rounded-4 mb-5"
+                            style={{ background: colors.sageLight }}
+                        >
+                            <div className="card-body p-4 p-md-5">
+                                <div className="d-flex align-items-center gap-3">
+                                    <div
+                                        className="rounded-4 d-flex align-items-center justify-content-center"
+                                        style={{
+                                            width: "75px",
+                                            height: "75px",
+                                            background: "#FFFFFF",
+                                            fontSize: "2.7rem",
+                                            flexShrink: 0,
+                                        }}
+                                    >
+                                        🌸
+                                    </div>
+
+                                    <div>
+                                        <h4
+                                            className="fw-bold mb-2"
+                                            style={{ color: colors.green }}
                                         >
-                                            Explore Topic →
-                                        </button>
+                                            Welcome to Your Learning Hub!
+                                        </h4>
 
+                                        <p
+                                            className="mb-0"
+                                            style={{ color: colors.muted }}
+                                        >
+                                            Explore helpful topics about pregnancy,
+                                            childbirth, newborn care, breastfeeding
+                                            and your wellbeing.
+                                        </p>
                                     </div>
                                 </div>
                             </div>
-                        ))}
+                        </div>
 
+                        {/* Category filters */}
+                        <div className="mb-4">
+                            <h4
+                                className="fw-bold mb-3"
+                                style={{ color: colors.green }}
+                            >
+                                Explore Topics
+                            </h4>
+
+                            <div className="d-flex flex-wrap gap-2">
+                                {categories.map((category) => {
+                                    const style =
+                                        category === "All"
+                                            ? {
+                                                  background: colors.sageLight,
+                                                  color: colors.green,
+                                              }
+                                            : getCategoryStyle(category);
+
+                                    const isActive =
+                                        activeCategory === category;
+
+                                    return (
+                                        <button
+                                            type="button"
+                                            key={category}
+                                            className="btn rounded-pill px-3"
+                                            onClick={() =>
+                                                setActiveCategory(category)
+                                            }
+                                            style={{
+                                                background: isActive
+                                                    ? colors.green
+                                                    : style.background,
+                                                color: isActive
+                                                    ? "#FFFFFF"
+                                                    : style.color,
+                                                border: "none",
+                                                fontWeight: "600",
+                                            }}
+                                        >
+                                            {category}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {/* Result count */}
+                        <div className="d-flex justify-content-between align-items-center mb-3">
+                            <p
+                                className="small mb-0"
+                                style={{ color: colors.muted }}
+                            >
+                                Showing {filteredResources.length} learning
+                                resource(s)
+                            </p>
+                        </div>
+
+                        {/* Resource cards */}
+                        <div className="row g-3">
+                            {filteredResources.map((resource) => {
+                                const style = getCategoryStyle(
+                                    resource.category
+                                );
+
+                                return (
+                                    <div
+                                        className="col-md-6 col-lg-4"
+                                        key={resource.id}
+                                    >
+                                        <div className="card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+                                            <div
+                                                className="p-4"
+                                                style={{
+                                                    background: style.background,
+                                                }}
+                                            >
+                                                <div
+                                                    className="rounded-4 d-flex align-items-center justify-content-center"
+                                                    style={{
+                                                        width: "65px",
+                                                        height: "65px",
+                                                        background: "#FFFFFF",
+                                                        fontSize: "2.2rem",
+                                                    }}
+                                                >
+                                                    {resource.icon}
+                                                </div>
+                                            </div>
+
+                                            <div className="card-body p-4 d-flex flex-column">
+                                                <div className="mb-3">
+                                                    <span
+                                                        className="badge rounded-pill px-3 py-2"
+                                                        style={{
+                                                            background: style.background,
+                                                            color: style.color,
+                                                        }}
+                                                    >
+                                                        {resource.category}
+                                                    </span>
+                                                </div>
+
+                                                <h5
+                                                    className="fw-bold mb-2"
+                                                    style={{ color: colors.green }}
+                                                >
+                                                    {resource.title}
+                                                </h5>
+
+                                                <p
+                                                    className="small mb-4"
+                                                    style={{
+                                                        color: colors.muted,
+                                                        lineHeight: "1.7",
+                                                    }}
+                                                >
+                                                    {resource.description}
+                                                </p>
+
+                                                <div className="mt-auto">
+                                                    <button
+                                                        type="button"
+                                                        className="btn rounded-3 w-100"
+                                                        onClick={() =>
+                                                            handleOpenResource(resource)
+                                                        }
+                                                        style={{
+                                                            background: colors.sageLight,
+                                                            color: colors.green,
+                                                            border: "none",
+                                                            fontWeight: "600",
+                                                        }}
+                                                    >
+                                                        Explore Topic →
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+
+                        {/* Educational reminder */}
+                        <div
+                            className="card border-0 rounded-4 mt-5"
+                            style={{ background: colors.lavenderLight }}
+                        >
+                            <div className="card-body p-4">
+                                <div className="d-flex align-items-center gap-3 mb-2">
+                                    <span style={{ fontSize: "1.8rem" }}>
+                                        💡
+                                    </span>
+
+                                    <h5
+                                        className="fw-bold mb-0"
+                                        style={{ color: colors.green }}
+                                    >
+                                        Keep Learning
+                                    </h5>
+                                </div>
+
+                                <p
+                                    className="mb-0"
+                                    style={{ color: colors.muted }}
+                                >
+                                    These articles provide educational
+                                    starter content. They should be reviewed
+                                    by qualified maternal healthcare
+                                    professionals before publication.
+                                </p>
+                            </div>
+                        </div>
                     </div>
+                )}
 
-                    <div className="alert alert-info mt-3">
-                        <strong>Important:</strong> These articles are
-                        educational starter content. They should be reviewed
-                        by qualified maternal healthcare professionals before
-                        publication.
-                    </div>
+                {/* Footer */}
+                <div className="text-center mt-5 py-3">
+                    <h5
+                        className="fw-bold"
+                        style={{ color: colors.green }}
+                    >
+                        Mama Care 💚
+                    </h5>
 
+                    <p
+                        className="small mb-0"
+                        style={{ color: colors.muted }}
+                    >
+                        Learning today, nurturing tomorrow.
+                    </p>
                 </div>
-            )}
-
+            </div>
         </div>
     );
 }

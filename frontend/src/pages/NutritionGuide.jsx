@@ -4,296 +4,334 @@ import { useState } from "react";
 function NutritionGuide() {
     const [activeCategory, setActiveCategory] = useState("all");
 
-    const nutritionCategories = [
-        {
-            id: "fruits",
-            title: "Fruits and Vegetables",
-            icon: "🥑",
-            description: "Provide vitamins, minerals and fibre.",
-            foods: [
-                "Oranges",
-                "Mangoes",
-                "Avocados",
-                "Spinach",
-                "Carrots",
-                "Bananas"
-            ],
-            tip: "Wash fruits and vegetables thoroughly before eating."
-        },
-        {
-            id: "proteins",
-            title: "Protein-Rich Foods",
-            icon: "🥚",
-            description: "Support your baby's growth and development.",
-            foods: [
-                "Well-cooked eggs",
-                "Beans",
-                "Lentils",
-                "Well-cooked fish",
-                "Chicken",
-                "Lean meat"
-            ],
-            tip: "Include a variety of protein sources in your meals."
-        },
-        {
-            id: "calcium",
-            title: "Calcium-Rich Foods",
-            icon: "🥛",
-            description: "Help build your baby's bones and teeth.",
-            foods: [
-                "Pasteurised milk",
-                "Plain yoghurt",
-                "Cheese made with pasteurised milk",
-                "Sardines with edible bones",
-                "Calcium-fortified foods"
-            ],
-            tip: "Choose pasteurised dairy products and store them safely."
-        },
-        {
-            id: "grains",
-            title: "Whole Grains",
-            icon: "🌾",
-            description: "Provide energy and fibre.",
-            foods: [
-                "Whole maize",
-                "Brown rice",
-                "Oats",
-                "Whole wheat bread",
-                "Millet",
-                "Sweet potatoes"
-            ],
-            tip: "Choose whole grains regularly for additional fibre."
-        },
-        {
-            id: "iron",
-            title: "Iron-Rich Foods",
-            icon: "🥬",
-            description: "Help your body make healthy red blood cells.",
-            foods: [
-                "Beans",
-                "Lentils",
-                "Lean meat",
-                "Dark green leafy vegetables",
-                "Fortified cereals"
-            ],
-            tip: "Eat vitamin C-rich foods such as oranges alongside plant-based iron sources to help your body absorb iron."
-        }
+    const colors = {
+        green: "#455B50",
+        sage: "#8EAD98",
+        sageLight: "#EAF2EC",
+        pink: "#D98CA6",
+        pinkLight: "#F9EAF0",
+        lavender: "#B9A5D4",
+        lavenderLight: "#F0EBF7",
+        muted: "#718078",
+        background: "#FFFDF9",
+    };
+
+    const categories = [
+        { id: "all", label: "All Foods" },
+        { id: "fruits", label: "Fruits" },
+        { id: "vegetables", label: "Vegetables" },
+        { id: "proteins", label: "Proteins" },
+        { id: "grains", label: "Grains" },
+        { id: "dairy", label: "Dairy" },
     ];
 
-    const displayedCategories =
+    const foods = [
+        {
+            name: "Oranges",
+            category: "fruits",
+            emoji: "🍊",
+            description: "Provide vitamin C, which helps your body absorb iron.",
+            benefit: "Supports immunity and iron absorption.",
+            color: colors.pinkLight,
+        },
+        {
+            name: "Bananas",
+            category: "fruits",
+            emoji: "🍌",
+            description: "Contain potassium and vitamin B6.",
+            benefit: "Support energy and normal muscle function.",
+            color: colors.lavenderLight,
+        },
+        {
+            name: "Avocados",
+            category: "fruits",
+            emoji: "🥑",
+            description: "Contain healthy fats, fibre and folate.",
+            benefit: "Support healthy growth and digestion.",
+            color: colors.sageLight,
+        },
+        {
+            name: "Spinach",
+            category: "vegetables",
+            emoji: "🥬",
+            description: "Contains folate, iron and other vitamins.",
+            benefit: "Supports healthy blood and development.",
+            color: colors.sageLight,
+        },
+        {
+            name: "Carrots",
+            category: "vegetables",
+            emoji: "🥕",
+            description: "Provide beta-carotene, which the body converts into vitamin A.",
+            benefit: "Supports normal growth and vision.",
+            color: colors.pinkLight,
+        },
+        {
+            name: "Sukuma Wiki",
+            category: "vegetables",
+            emoji: "🥗",
+            description: "A useful source of fibre and several vitamins.",
+            benefit: "Supports digestion and general health.",
+            color: colors.lavenderLight,
+        },
+        {
+            name: "Eggs",
+            category: "proteins",
+            emoji: "🥚",
+            description: "Provide protein and choline. Eat thoroughly cooked eggs.",
+            benefit: "Support baby's growth and development.",
+            color: colors.pinkLight,
+        },
+        {
+            name: "Beans",
+            category: "proteins",
+            emoji: "🫘",
+            description: "Contain plant protein, iron and fibre.",
+            benefit: "Support healthy blood and digestion.",
+            color: colors.sageLight,
+        },
+        {
+            name: "Fish",
+            category: "proteins",
+            emoji: "🐟",
+            description: "Provides protein and some types contain omega-3 fats. Choose low-mercury fish and cook thoroughly.",
+            benefit: "Supports baby's brain and eye development.",
+            color: colors.lavenderLight,
+        },
+        {
+            name: "Brown Rice",
+            category: "grains",
+            emoji: "🍚",
+            description: "Provides energy and fibre.",
+            benefit: "Supports digestion and energy levels.",
+            color: colors.sageLight,
+        },
+        {
+            name: "Wholemeal Bread",
+            category: "grains",
+            emoji: "🍞",
+            description: "Contains fibre and B vitamins.",
+            benefit: "Supports digestion and energy.",
+            color: colors.pinkLight,
+        },
+        {
+            name: "Milk",
+            category: "dairy",
+            emoji: "🥛",
+            description: "Provides calcium and protein. Choose pasteurised milk.",
+            benefit: "Supports baby's developing bones and teeth.",
+            color: colors.lavenderLight,
+        },
+        {
+            name: "Plain Yoghurt",
+            category: "dairy",
+            emoji: "🥣",
+            description: "Provides calcium and protein. Choose pasteurised yoghurt.",
+            benefit: "Supports bone health.",
+            color: colors.sageLight,
+        },
+    ];
+
+    const filteredFoods =
         activeCategory === "all"
-            ? nutritionCategories
-            : nutritionCategories.filter(
-                (category) => category.id === activeCategory
-            );
+            ? foods
+            : foods.filter((food) => food.category === activeCategory);
 
     return (
-        <div className="container py-4">
-
+        <div
+            className="container py-4"
+            style={{
+                backgroundColor: colors.background,
+                minHeight: "100vh",
+            }}
+        >
             {/* HEADER */}
-            <div className="mb-4">
-                <span className="badge bg-success-subtle text-success mb-2">
-                    MAMA CARE
+            <div
+                className="rounded-4 p-4 p-md-5 mb-4"
+                style={{
+                    background: `linear-gradient(120deg, ${colors.sageLight}, ${colors.pinkLight}, ${colors.lavenderLight})`,
+                }}
+            >
+                <span
+                    className="badge rounded-pill px-3 py-2 mb-3"
+                    style={{
+                        backgroundColor: "white",
+                        color: colors.green,
+                    }}
+                >
+                    MAMA CARE • HEALTHY EATING
                 </span>
 
-                <h2 className="fw-bold">
-                    Nutrition & Healthy Eating 🥗
+                <h2 className="fw-bold mb-2" style={{ color: colors.green }}>
+                    Nutrition Guide 🥑
                 </h2>
 
-                <p className="text-secondary">
-                    Discover foods that support your health and your baby's
-                    development throughout pregnancy.
+                <p
+                    className="mb-0"
+                    style={{ color: colors.muted, maxWidth: "650px" }}
+                >
+                    Discover foods that can support your health and your
+                    baby's development throughout pregnancy.
                 </p>
             </div>
 
             {/* INTRODUCTION */}
-            <div className="card border-0 shadow-sm rounded-4 mb-4">
-                <div className="card-body p-4">
-
-                    <div className="d-flex align-items-center gap-3">
-                        <div className="display-4">💚</div>
-
-                        <div>
-                            <h4 className="fw-bold mb-1">
-                                Eat Well, Feel Well
-                            </h4>
-
-                            <p className="text-secondary mb-0">
-                                A balanced diet helps provide the nutrients
-                                needed during pregnancy.
-                            </p>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
-            {/* CATEGORY FILTERS */}
-            <h4 className="fw-bold mb-3">
-                Explore Food Groups
-            </h4>
-
-            <div className="d-flex flex-wrap gap-2 mb-4">
-
-                <button
-                    className={`btn rounded-pill ${
-                        activeCategory === "all"
-                            ? "btn-success"
-                            : "btn-outline-success"
-                    }`}
-                    onClick={() => setActiveCategory("all")}
-                >
-                    All Foods
-                </button>
-
-                {nutritionCategories.map((category) => (
-                    <button
-                        key={category.id}
-                        className={`btn rounded-pill ${
-                            activeCategory === category.id
-                                ? "btn-success"
-                                : "btn-outline-success"
-                        }`}
-                        onClick={() => setActiveCategory(category.id)}
-                    >
-                        {category.title}
-                    </button>
-                ))}
-
-            </div>
-
-            {/* FOOD GROUP CARDS */}
-            <div className="row g-4">
-
-                {displayedCategories.map((category) => (
-                    <div className="col-md-6 col-lg-4" key={category.id}>
-
-                        <div className="card border-0 shadow-sm rounded-4 h-100">
-
-                            <div className="card-body p-4">
-
-                                <div className="display-4 mb-3">
-                                    {category.icon}
-                                </div>
-
-                                <h5 className="fw-bold">
-                                    {category.title}
-                                </h5>
-
-                                <p className="text-secondary">
-                                    {category.description}
-                                </p>
-
-                                <hr />
-
-                                <h6 className="fw-bold">
-                                    Foods to include
-                                </h6>
-
-                                <ul className="list-group list-group-flush mb-3">
-                                    {category.foods.map((food) => (
-                                        <li
-                                            className="list-group-item px-0"
-                                            key={food}
-                                        >
-                                            <span className="text-success me-2">
-                                                ✓
-                                            </span>
-                                            {food}
-                                        </li>
-                                    ))}
-                                </ul>
-
-                                <div className="alert alert-success small mb-0">
-                                    <strong>Tip:</strong> {category.tip}
-                                </div>
-
-                            </div>
-                        </div>
-
-                    </div>
-                ))}
-
-            </div>
-
-            {/* HYDRATION */}
-            <div className="card border-0 shadow-sm rounded-4 mt-4">
-                <div className="card-body p-4">
-
-                    <div className="d-flex gap-3 align-items-center">
-                        <div className="display-4">💧</div>
-
-                        <div>
-                            <h5 className="fw-bold">
-                                Stay Hydrated
+            <div className="row g-3 mb-4">
+                <div className="col-md-8">
+                    <div className="card border-0 shadow-sm rounded-4 h-100">
+                        <div className="card-body p-4">
+                            <h5 className="fw-bold" style={{ color: colors.green }}>
+                                Eating well during pregnancy
                             </h5>
 
                             <p className="text-secondary mb-0">
-                                Drink safe water regularly throughout the
-                                day. Your fluid needs may vary depending on
-                                your health, activity and environment.
+                                A balanced diet helps provide the nutrients
+                                your body needs during pregnancy. Try to eat
+                                a variety of fruits, vegetables, whole grains,
+                                proteins and safe dairy products.
                             </p>
                         </div>
                     </div>
+                </div>
 
+                <div className="col-md-4">
+                    <div
+                        className="card border-0 rounded-4 h-100"
+                        style={{ backgroundColor: colors.lavenderLight }}
+                    >
+                        <div className="card-body p-4">
+                            <h5 className="fw-bold" style={{ color: colors.green }}>
+                                💧 Stay hydrated
+                            </h5>
+                            <p className="text-secondary mb-0">
+                                Drink safe, clean water regularly throughout
+                                the day.
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            {/* FOOD SAFETY */}
-            <div className="alert alert-warning border-0 rounded-4 p-4 mt-4">
+            {/* FOOD CATEGORIES */}
+            <div className="mb-4">
+                <h4 className="fw-bold mb-3" style={{ color: colors.green }}>
+                    Explore healthy foods
+                </h4>
 
-                <h5 className="fw-bold">
-                    ⚠️ Important Food Safety Reminders
+                <div className="d-flex flex-wrap gap-2">
+                    {categories.map((category) => (
+                        <button
+                            key={category.id}
+                            type="button"
+                            onClick={() => setActiveCategory(category.id)}
+                            className="btn rounded-pill px-4"
+                            style={{
+                                backgroundColor:
+                                    activeCategory === category.id
+                                        ? colors.green
+                                        : "white",
+                                color:
+                                    activeCategory === category.id
+                                        ? "white"
+                                        : colors.green,
+                                border: `1px solid ${colors.sage}`,
+                            }}
+                        >
+                            {category.label}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            {/* FOOD CARDS */}
+            <div className="row g-4">
+                {filteredFoods.map((food) => (
+                    <div className="col-sm-6 col-lg-4" key={food.name}>
+                        <div className="card border-0 shadow-sm rounded-4 h-100">
+                            <div className="card-body p-4">
+                                <div
+                                    className="rounded-4 d-flex align-items-center justify-content-center mb-3"
+                                    style={{
+                                        backgroundColor: food.color,
+                                        height: "100px",
+                                        fontSize: "48px",
+                                    }}
+                                >
+                                    {food.emoji}
+                                </div>
+
+                                <h5
+                                    className="fw-bold"
+                                    style={{ color: colors.green }}
+                                >
+                                    {food.name}
+                                </h5>
+
+                                <p className="text-secondary">
+                                    {food.description}
+                                </p>
+
+                                <div
+                                    className="rounded-3 p-3 mt-3"
+                                    style={{ backgroundColor: colors.sageLight }}
+                                >
+                                    <small
+                                        className="fw-bold"
+                                        style={{ color: colors.green }}
+                                    >
+                                        Why it helps
+                                    </small>
+                                    <p className="small mb-0 mt-1 text-secondary">
+                                        {food.benefit}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            {/* FOOD SAFETY */}
+            <div
+                className="rounded-4 p-4 mt-5"
+                style={{ backgroundColor: colors.pinkLight }}
+            >
+                <h5 className="fw-bold" style={{ color: colors.green }}>
+                    ⚠️ Important food safety tips
                 </h5>
 
-                <ul className="mb-0">
-                    <li>
-                        Avoid raw or undercooked meat, eggs and seafood.
-                    </li>
-
-                    <li>
-                        Avoid unpasteurised milk and dairy products.
-                    </li>
-
-                    <li>
-                        Wash fruits and vegetables thoroughly.
-                    </li>
-
-                    <li>
-                        Limit caffeine to no more than 200 mg daily.
-                    </li>
-
-                    <li>
-                        Avoid alcohol during pregnancy.
-                    </li>
+                <ul className="text-secondary mb-0">
+                    <li>Wash fruits and vegetables thoroughly.</li>
+                    <li>Eat meat, fish and eggs thoroughly cooked.</li>
+                    <li>Avoid unpasteurised milk and dairy products.</li>
+                    <li>Avoid alcohol during pregnancy.</li>
+                    <li>Limit caffeine according to your healthcare provider's advice.</li>
+                    <li>Choose safe drinking water and store food properly.</li>
                 </ul>
-
             </div>
 
             {/* MEDICAL REMINDER */}
             <div className="alert alert-light border rounded-4 p-4 mt-4">
-                <h5 className="fw-bold">
+                <h5 className="fw-bold" style={{ color: colors.green }}>
                     ❤️ Remember
                 </h5>
 
                 <p className="text-secondary mb-0">
-                    Every mother's nutritional needs are different.
-                    Speak with your healthcare provider about your diet,
+                    Every mother's nutritional needs are different. Speak
+                    with your healthcare provider about your diet,
                     supplements, food allergies and any special dietary needs.
                 </p>
             </div>
 
             {/* FOOTER */}
-            <div className="text-center py-3">
-                <h5 className="text-success fw-bold">
-                    Mama Care 💗
+            <div className="text-center py-4">
+                <h5 className="fw-bold" style={{ color: colors.green }}>
+                    Mama Care
                 </h5>
-
-                <p className="text-muted small">
-                    Nourishing mothers, nurturing tomorrow.
+                <p className="text-secondary small mb-0">
+                    Nourishing mothers, supporting healthy beginnings.
                 </p>
             </div>
-
         </div>
     );
 }

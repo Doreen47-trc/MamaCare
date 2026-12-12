@@ -5,7 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import ValidationError, PermissionDenied
 
 from carehub.models import FacilityRegistration
-from carehub.permissions import IsClinicalStaff
+from carehub.permissions import IsClinicalStaffOrClinicAdmin
 
 from appointments.models import Appointment
 
@@ -16,13 +16,19 @@ from .serializers import (
 )
 
 
+def mark_appointment_completed(appointment):
+    if appointment and appointment.status == 'scheduled':
+        appointment.status = 'completed'
+        appointment.save(update_fields=['status', 'updated_at'])
+
+
 class AntenatalVisitListCreateView(generics.ListCreateAPIView):
 
     serializer_class = AntenatalVisitSerializer
 
     permission_classes = [
         IsAuthenticated,
-        IsClinicalStaff,
+        IsClinicalStaffOrClinicAdmin,
     ]
 
     def get_queryset(self):
@@ -156,6 +162,7 @@ class AntenatalVisitListCreateView(generics.ListCreateAPIView):
             updated_by=staff
         )
 
+        mark_appointment_completed(visit.appointment)
         self.sync_follow_up_appointment(
             visit,
             staff
@@ -215,7 +222,7 @@ class AntenatalVisitDetailView(generics.RetrieveUpdateAPIView):
 
     permission_classes = [
         IsAuthenticated,
-        IsClinicalStaff,
+        IsClinicalStaffOrClinicAdmin,
     ]
 
     def get_queryset(self):
@@ -289,6 +296,7 @@ class AntenatalVisitDetailView(generics.RetrieveUpdateAPIView):
             updated_by=staff
         )
 
+        mark_appointment_completed(visit.appointment)
         self.sync_follow_up_appointment(
             visit,
             staff

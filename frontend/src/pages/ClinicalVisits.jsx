@@ -11,6 +11,7 @@ function ClinicalVisits() {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [editingVisitId, setEditingVisitId] = useState(null);
+    const [visitSearch, setVisitSearch] = useState("");
 
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
@@ -162,6 +163,18 @@ function ClinicalVisits() {
         }
     );
 
+    const filteredVisits = visits.filter((visit) => {
+        const query = visitSearch.trim().toLowerCase();
+        if (!query) return true;
+
+        return [
+            visit.mother_name,
+            visit.visit_date,
+            visit.appointment_date,
+            String(visit.id),
+        ].some((value) => String(value || "").toLowerCase().includes(query));
+    });
+
     const handleMotherChange = async (e) => {
         const motherId = e.target.value;
 
@@ -285,9 +298,13 @@ function ClinicalVisits() {
         setError("");
         setSuccess("");
 
-        if (!form.mother || !form.pregnancy || !form.appointment) {
+        if (
+            !form.mother ||
+            !form.pregnancy ||
+            (!editingVisitId && !form.appointment)
+        ) {
             setError(
-                "Please select a mother, pregnancy and appointment."
+                "Please select a mother and pregnancy, and choose an appointment for a new visit."
             );
             return;
         }
@@ -298,7 +315,9 @@ function ClinicalVisits() {
             ...form,
             mother: Number(form.mother),
             pregnancy: Number(form.pregnancy),
-            appointment: Number(form.appointment),
+            appointment: form.appointment
+                ? Number(form.appointment)
+                : null,
 
             gestational_age_weeks:
                 form.gestational_age_weeks === ""
@@ -867,7 +886,7 @@ function ClinicalVisits() {
                                         saving ||
                                         !form.mother ||
                                         !form.pregnancy ||
-                                        !form.appointment
+                                        (!editingVisitId && !form.appointment)
                                     }
                                     style={{
                                         background: colors.green,
@@ -947,31 +966,46 @@ function ClinicalVisits() {
                     }}
                 >
                     <div
-                        className="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 p-md-4"
+                        className="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 p-3 p-md-4"
                         style={{ borderBottom: "1px solid #EDF1ED" }}
                     >
                         <div>
-                            <h6 className="fw-bold mb-1" style={sectionTitle}>
+                            <h5 className="fw-bold mb-1" style={sectionTitle}>
                                 Antenatal Visit Register
-                            </h6>
+                            </h5>
 
                             <small style={{ color: colors.muted }}>
-                                Clinical information recorded by facility staff
+                                Search, review and update antenatal records
                             </small>
                         </div>
 
-                        <span
-                            className="badge rounded-pill px-3 py-2"
-                            style={{
-                                background: colors.lavenderLight,
-                                color: colors.green,
-                            }}
-                        >
-                            {visits.length} {visits.length === 1 ? "Visit" : "Visits"}
-                        </span>
+                        <div className="d-flex flex-column flex-sm-row align-items-sm-center gap-2 w-100 w-lg-auto">
+                            <input
+                                type="search"
+                                className="form-control"
+                                aria-label="Search antenatal visit register"
+                                placeholder="Search mother, date or record ID"
+                                value={visitSearch}
+                                onChange={(event) => setVisitSearch(event.target.value)}
+                                style={{
+                                    ...inputStyle,
+                                    minWidth: "min(100%, 290px)",
+                                }}
+                            />
+                            <span
+                                className="badge rounded-pill px-3 py-2"
+                                style={{
+                                    background: colors.lavenderLight,
+                                    color: colors.green,
+                                    whiteSpace: "nowrap",
+                                }}
+                            >
+                                {filteredVisits.length} {filteredVisits.length === 1 ? "Visit" : "Visits"}
+                            </span>
+                        </div>
                     </div>
 
-                    {visits.length === 0 ? (
+                    {filteredVisits.length === 0 ? (
                         <div className="text-center py-5 px-3">
                             <div
                                 className="rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3 fw-bold"
@@ -987,11 +1021,15 @@ function ClinicalVisits() {
                             </div>
 
                             <h6 className="fw-bold" style={sectionTitle}>
-                                No antenatal visits recorded yet
+                                {visits.length === 0
+                                    ? "No antenatal visits recorded yet"
+                                    : "No visits match your search"}
                             </h6>
 
                             <p className="mb-0" style={{ color: colors.muted }}>
-                                New clinical visits will appear here after they are saved.
+                                {visits.length === 0
+                                    ? "New clinical visits will appear here after they are saved."
+                                    : "Try searching by mother name, visit date, appointment date or record ID."}
                             </p>
                         </div>
                     ) : (
@@ -999,7 +1037,7 @@ function ClinicalVisits() {
                             {/* Desktop table */}
                             <div className="d-none d-xl-block table-responsive">
                                 <table
-                                    className="table align-middle mb-0"
+                                    className="table table-hover align-middle mb-0"
                                     style={{ minWidth: "1100px" }}
                                 >
                                     <thead>
@@ -1022,7 +1060,7 @@ function ClinicalVisits() {
                                     </thead>
 
                                     <tbody>
-                                        {visits.map((visit) => (
+                                        {filteredVisits.map((visit) => (
                                             <tr
                                                 key={visit.id}
                                                 style={{
@@ -1172,7 +1210,7 @@ function ClinicalVisits() {
                                     </thead>
 
                                     <tbody>
-                                        {visits.map((visit) => (
+                                        {filteredVisits.map((visit) => (
                                             <tr key={visit.id}>
                                                 <td className="px-3 py-3">
                                                     <div className="fw-bold" style={{ color: colors.green }}>
@@ -1240,7 +1278,7 @@ function ClinicalVisits() {
 
                             {/* Mobile cards */}
                             <div className="d-md-none p-3">
-                                {visits.map((visit) => (
+                                {filteredVisits.map((visit) => (
                                     <div
                                         key={visit.id}
                                         className="mb-3 p-3"

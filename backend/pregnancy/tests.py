@@ -45,3 +45,19 @@ class PregnancyApiTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data[0]['mother_name'], 'Jane Doe')
+
+    def test_authenticated_mother_can_register_pregnancy_without_mother_field(self):
+        response = self.client.post(
+            reverse('pregnancy-list-create'),
+            {'last_menstrual_period': '2026-01-01'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data['mother'], self.mother.id)
+        self.assertTrue(
+            Pregnancy.objects.filter(
+                mother=self.mother,
+                last_menstrual_period=date(2026, 1, 1),
+            ).exists()
+        )

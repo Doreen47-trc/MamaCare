@@ -1,6 +1,9 @@
 from datetime import date
+from urllib.parse import urlparse
 
 from django.contrib.auth import get_user_model
+from django.core import mail
+from django.test import override_settings
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -9,6 +12,86 @@ from profiles.models import MotherProfile
 from pregnancy.models import Pregnancy
 from appointments.models import Appointment
 from clinical.models import AntenatalVisit
+
+
+@override_settings(
+    EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
+    FRONTEND_URL='http://localhost:5173',
+)
+class PasswordResetApiTests(APITestCase):
+    def setUp(self):
+        mail.outbox = []
+        self.user = get_user_model().objects.create_user(
+            username='reset-user',
+            email='reset-user@example.com',
+            password='OldPassword-382!',
+        )
+
+    def test_reset_request_sends_link_and_does_not_disclose_unknown_email(self):
+        response = self.client.post(
+            reverse('password-reset-request'),
+            {'email': self.user.email},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [self.user.email])
+
+        unknown_response = self.client.post(
+            reverse('password-reset-request'),
+            {'email': 'unknown@example.com'},
+            format='json',
+        )
+
+        self.assertEqual(unknown_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(unknown_response.data, response.data)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_valid_reset_link_changes_password_and_cannot_be_reused(self):
+        self.client.post(
+            reverse('password-reset-request'),
+            {'email': self.user.email},
+            format='json',
+        )
+        reset_url = next(
+            line for line in mail.outbox[0].body.splitlines()
+            if line.startswith('http://localhost:5173/reset-password/')
+        )
+        path_parts = [
+            part for part in urlparse(reset_url).path.split('/')
+            if part
+        ]
+        uid, token = path_parts[-2:]
+        new_password = 'VelvetRiver7!Mango'
+
+        response = self.client.post(
+            reverse('password-reset-confirm'),
+            {
+                'uid': uid,
+                'token': token,
+                'password': new_password,
+            },
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password(new_password))
+
+        reuse_response = self.client.post(
+            reverse('password-reset-confirm'),
+            {
+                'uid': uid,
+                'token': token,
+                'password': 'AnotherStrongPassword-719!',
+            },
+            format='json',
+        )
+        self.assertEqual(
+            reuse_response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
 
 
 class AccountApiTests(APITestCase):
@@ -74,6 +157,30 @@ class AccountApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn('access', response.data)
         self.assertIn('refresh', response.data)
+
+    def test_email_login_rejects_ambiguous_email_addresses(self):
+        user_model = get_user_model()
+        user_model.objects.create_user(
+            username='mother-email-one',
+            email='shared@example.com',
+            password='secure-password',
+        )
+        user_model.objects.create_user(
+            username='mother-email-two',
+            email='shared@example.com',
+            password='secure-password',
+        )
+
+        response = self.client.post(
+            reverse('login'),
+            {
+                'username': 'shared@example.com',
+                'password': 'secure-password',
+            },
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_account_delete_anonymizes_profile(self):
         user_model = get_user_model()

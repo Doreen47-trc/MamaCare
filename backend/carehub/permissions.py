@@ -71,3 +71,14 @@ class IsClinicalStaff(IsActiveHealthcareStaff):
             "midwife",
             "doctor",
         ]
+
+
+class IsClinicalStaffOrClinicAdmin(IsActiveHealthcareStaff):
+    message = "Only clinic staff can access antenatal visits."
+
+    def has_permission(self, request, view):
+        if not super().has_permission(request, view):
+            return False
+
+        staff_role = request.user.staff_profile.staff_role
+        return staff_role in ["admin", "nurse", "midwife", "doctor"]

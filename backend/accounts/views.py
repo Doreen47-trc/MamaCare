@@ -1,12 +1,18 @@
 
 import secrets
 
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.contrib.auth.tokens import default_token_generator
+from django.core.mail import send_mail
 from django.db import transaction
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
 
 from carehub.models import FacilityRegistration, HealthcareStaff
 from clinical.models import AntenatalVisit
@@ -16,7 +22,11 @@ from profiles.models import MotherProfile
 from .serializers import (
     UserRegistrationSerializer,
     UserLoginSerializer,
+    PasswordResetRequestSerializer,
+    PasswordResetConfirmSerializer,
 )
+
+User = get_user_model()
 
 
 class UserRegistrationView(generics.CreateAPIView):
@@ -62,6 +72,61 @@ class UserLoginView(APIView):
                 'email': user.email,
                 'role': user.role,
             }
+        }, status=status.HTTP_200_OK)
+
+
+class PasswordResetRequestView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = PasswordResetRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        email = serializer.validated_data['email']
+        matching_users = User.objects.filter(
+            email__iexact=email,
+            is_active=True,
+        )
+
+        if matching_users.count() == 1:
+            user = matching_users.get()
+            uid = urlsafe_base64_encode(force_bytes(user.pk))
+            token = default_token_generator.make_token(user)
+            reset_url = (
+                f"{settings.FRONTEND_URL}/reset-password/{uid}/{token}"
+            )
+
+            send_mail(
+                subject='Reset your Mama Care password',
+                message=(
+                    'Use the link below to reset your Mama Care password. '
+                    'If you did not request a reset, you can ignore this '
+                    'email.\n\n'
+                    f'{reset_url}'
+                ),
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[user.email],
+                fail_silently=False,
+            )
+
+        return Response({
+            'message': (
+                'If an active account uses that email, a password reset '
+                'link has been sent.'
+            )
+        }, status=status.HTTP_200_OK)
+
+
+class PasswordResetConfirmView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = PasswordResetConfirmSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        return Response({
+            'message': 'Your password has been reset. You can now sign in.'
         }, status=status.HTTP_200_OK)
 
 

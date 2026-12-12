@@ -2,6 +2,11 @@
 from rest_framework import serializers
 from django.db import transaction
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth.tokens import default_token_generator
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.utils.encoding import force_str
+from django.utils.http import urlsafe_base64_decode
 import re
 
 from carehub.models import HealthFacility, FacilityRegistration
@@ -84,6 +89,20 @@ class UserLoginSerializer(serializers.Serializer):
             password=password
         )
 
+        if (
+            not user
+            and '@' in username
+            and not User.objects.filter(username=username).exists()
+        ):
+            matching_users = User.objects.filter(
+                email__iexact=username
+            )
+            if matching_users.count() == 1:
+                user = authenticate(
+                    username=matching_users.get().get_username(),
+                    password=password
+                )
+
         if not user:
             raise serializers.ValidationError(
                 'Invalid username or password.'
@@ -97,3 +116,52 @@ class UserLoginSerializer(serializers.Serializer):
         attrs['user'] = user
 
         return attrs
+
+
+class PasswordResetRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    uid = serializers.CharField()
+    token = serializers.CharField()
+    password = serializers.CharField(write_only=True)
+
+    def validate(self, attrs):
+        try:
+            user_id = force_str(urlsafe_base64_decode(attrs['uid']))
+        except (TypeError, ValueError, OverflowError, UnicodeDecodeError):
+            raise serializers.ValidationError({
+                'token': 'This password reset link is invalid or expired.'
+            })
+
+        user = User.objects.filter(
+            pk=user_id,
+            is_active=True,
+        ).first()
+
+        if not user or not default_token_generator.check_token(
+            user,
+            attrs['token'],
+        ):
+            raise serializers.ValidationError({
+                'token': 'This password reset link is invalid or expired.'
+            })
+
+        try:
+            validate_password(attrs['password'], user)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError({
+                'password': error.messages
+            })
+
+        attrs['user'] = user
+        return attrs
+
+    def save(self):
+        user = self.validated_data['user']
+        user.set_password(self.validated_data['password'])
+        user.save(update_fields=['password'])
+        return user
+
+

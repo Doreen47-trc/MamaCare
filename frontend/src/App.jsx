@@ -6,6 +6,8 @@ import QuickPageMenu from "./components/QuickPageMenu";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import PasswordResetRequest from "./pages/PasswordResetRequest";
+import PasswordResetConfirm from "./pages/PasswordResetConfirm";
 import MotherDashboard from "./pages/MotherDashboard";
 import Profile from "./pages/Profile";
 import PregnancyTracker from "./pages/PregnancyTracker";
@@ -314,6 +316,14 @@ function App() {
 
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
+                <Route
+                    path="/password-reset"
+                    element={<PasswordResetRequest />}
+                />
+                <Route
+                    path="/reset-password/:uid/:token"
+                    element={<PasswordResetConfirm />}
+                />
 
                 <Route
                     path="/mother-dashboard"

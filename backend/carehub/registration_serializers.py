@@ -41,6 +41,7 @@ class FacilityRegistrationSerializer(serializers.ModelSerializer):
 
         read_only_fields = [
             'id',
+            'facility',
             'registered_by',
             'registration_date',
         ]

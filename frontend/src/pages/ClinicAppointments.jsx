@@ -111,6 +111,37 @@ function ClinicAppointments() {
         }
     };
 
+    const handleDeleteCancelled = async (appointmentId) => {
+        const confirmed = window.confirm(
+            "Delete this cancelled appointment from the clinic list?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            setUpdatingId(appointmentId);
+            setMessage("");
+            setError("");
+
+            await api.delete(
+                `appointments/staff/${appointmentId}/delete/`
+            );
+
+            setAppointments((previous) =>
+                previous.filter((appointment) => appointment.id !== appointmentId)
+            );
+            setMessage("Cancelled appointment deleted successfully.");
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                err.response?.data?.detail ||
+                "Unable to delete cancelled appointment."
+            );
+        } finally {
+            setUpdatingId(null);
+        }
+    };
+
     const counts = {
         all: appointments.length,
         today: appointments.filter(
@@ -544,6 +575,23 @@ function ClinicAppointments() {
                                                                     ? "Updating..."
                                                                     : "Mark Completed"}
                                                             </button>
+                                                        ) : appointment.status === "cancelled" ? (
+                                                            <button
+                                                                className="btn btn-sm rounded-3"
+                                                                disabled={updatingId === appointment.id}
+                                                                onClick={() => handleDeleteCancelled(appointment.id)}
+                                                                style={{
+                                                                    background: colors.pinkLight,
+                                                                    color: "#B66D75",
+                                                                    border: "none",
+                                                                    fontWeight: "600",
+                                                                    whiteSpace: "nowrap",
+                                                                }}
+                                                            >
+                                                                {updatingId === appointment.id
+                                                                    ? "Deleting..."
+                                                                    : "Delete"}
+                                                            </button>
                                                         ) : (
                                                             <span className="small" style={{ color: colors.muted }}>
                                                                 No action
@@ -634,6 +682,23 @@ function ClinicAppointments() {
                                                     {updatingId === appointment.id
                                                         ? "Updating..."
                                                         : "Mark Completed"}
+                                                </button>
+                                            )}
+                                            {appointment.status === "cancelled" && (
+                                                <button
+                                                    className="btn btn-sm rounded-3 w-100"
+                                                    disabled={updatingId === appointment.id}
+                                                    onClick={() => handleDeleteCancelled(appointment.id)}
+                                                    style={{
+                                                        background: colors.pinkLight,
+                                                        color: "#B66D75",
+                                                        border: "none",
+                                                        fontWeight: "600",
+                                                    }}
+                                                >
+                                                    {updatingId === appointment.id
+                                                        ? "Deleting..."
+                                                        : "Delete Cancelled Appointment"}
                                                 </button>
                                             )}
                                         </div>

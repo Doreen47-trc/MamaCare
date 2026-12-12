@@ -249,52 +249,55 @@ function NutritionGuide() {
                 </div>
             </div>
 
-            {/* FOOD CARDS */}
-            <div className="row g-4">
-                {filteredFoods.map((food) => (
-                    <div className="col-sm-6 col-lg-4" key={food.name}>
-                        <div className="card border-0 shadow-sm rounded-4 h-100">
-                            <div className="card-body p-4">
-                                <div
-                                    className="rounded-4 d-flex align-items-center justify-content-center mb-3"
-                                    style={{
-                                        backgroundColor: food.color,
-                                        height: "100px",
-                                        fontSize: "48px",
-                                    }}
-                                >
-                                    {food.emoji}
-                                </div>
-
-                                <h5
-                                    className="fw-bold"
-                                    style={{ color: colors.green }}
-                                >
-                                    {food.name}
-                                </h5>
-
-                                <p className="text-secondary">
-                                    {food.description}
-                                </p>
-
-                                <div
-                                    className="rounded-3 p-3 mt-3"
-                                    style={{ backgroundColor: colors.sageLight }}
-                                >
-                                    <small
-                                        className="fw-bold"
-                                        style={{ color: colors.green }}
-                                    >
-                                        Why it helps
-                                    </small>
-                                    <p className="small mb-0 mt-1 text-secondary">
-                                        {food.benefit}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                ))}
+            {/* FOOD TABLE */}
+            <div className="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div className="table-responsive">
+                    <table className="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr style={{ backgroundColor: colors.sageLight, color: colors.green }}>
+                                <th scope="col" className="px-3 px-md-4 py-3">Food</th>
+                                <th scope="col" className="py-3">Category</th>
+                                <th scope="col" className="py-3">Nutrients and notes</th>
+                                <th scope="col" className="px-3 px-md-4 py-3">How it helps</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {filteredFoods.map((food) => (
+                                <tr key={food.name}>
+                                    <th scope="row" className="px-3 px-md-4 py-3">
+                                        <div className="d-flex align-items-center gap-3">
+                                            <span
+                                                className="rounded-3 d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                                                aria-hidden="true"
+                                                style={{
+                                                    width: "44px",
+                                                    height: "44px",
+                                                    backgroundColor: food.color,
+                                                    fontSize: "24px",
+                                                }}
+                                            >
+                                                {food.emoji}
+                                            </span>
+                                            <span className="fw-bold" style={{ color: colors.green }}>
+                                                {food.name}
+                                            </span>
+                                        </div>
+                                    </th>
+                                    <td className="py-3">
+                                        <span
+                                            className="badge rounded-pill px-3 py-2"
+                                            style={{ backgroundColor: colors.sageLight, color: colors.green }}
+                                        >
+                                            {categories.find((category) => category.id === food.category).label}
+                                        </span>
+                                    </td>
+                                    <td className="py-3 text-secondary">{food.description}</td>
+                                    <td className="px-3 px-md-4 py-3 text-secondary">{food.benefit}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             {/* FOOD SAFETY */}

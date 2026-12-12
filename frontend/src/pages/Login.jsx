@@ -257,7 +257,7 @@ function Login() {
                                             className="form-label fw-semibold"
                                             style={{ color: colors.green }}
                                         >
-                                            Username
+                                            Username or Email
                                         </label>
 
                                         <input
@@ -265,7 +265,7 @@ function Login() {
                                             name="username"
                                             className="form-control"
                                             style={inputStyle}
-                                            placeholder="Enter your username"
+                                            placeholder="Enter your username or email"
                                             value={formData.username}
                                             onChange={handleChange}
                                             autoComplete="username"
@@ -308,6 +308,16 @@ function Login() {
                                                 {showPassword ? "Hide" : "Show"}
                                             </button>
                                         </div>
+                                    </div>
+
+                                    <div className="text-end mb-3">
+                                        <Link
+                                            to="/password-reset"
+                                            className="small text-decoration-none"
+                                            style={{ color: colors.pink }}
+                                        >
+                                            Forgot password?
+                                        </Link>
                                     </div>
 
                                     {/* Login button */}

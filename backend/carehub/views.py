@@ -1,5 +1,8 @@
 
 from django.contrib.auth import get_user_model
+from django.db import transaction
+from django.db.models import Q
+from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.permissions import (
@@ -21,14 +24,19 @@ from .serializers import (
 from .registration_serializers import (
     FacilityRegistrationSerializer,
 )
+from accounts.serializers import UserRegistrationSerializer
 
 from .permissions import (
     IsClinicAdministrator,
     IsActiveHealthcareStaff,
 )
 
+from appointments.models import Appointment
+from appointments.serializers import AppointmentSerializer
 from pregnancy.models import Pregnancy
 from pregnancy.serializers import PregnancySerializer
+from profiles.models import MotherProfile
+from profiles.serializers import MotherProfileSerializer
 
 
 User = get_user_model()
@@ -84,6 +92,11 @@ class HealthcareStaffListCreateView(generics.ListCreateAPIView):
             facility=self.request.user.staff_profile.facility
         )
 
+    def perform_create(self, serializer):
+        serializer.save(
+            facility=self.request.user.staff_profile.facility
+        )
+
 
 class HealthcareStaffDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = HealthcareStaffSerializer
@@ -118,12 +131,35 @@ class ClinicDashboardView(generics.GenericAPIView):
             facility=facility
         ).count()
 
+        appointments = Appointment.objects.filter(
+            clinic_name=facility.name,
+            is_deleted=False,
+        )
+        today = timezone.localdate()
+
         return Response({
             'facility': facility.name,
             'total_mothers': registrations.values(
                 'mother'
             ).distinct().count(),
             'total_staff': total_staff,
+            'total_appointments': appointments.count(),
+            'todays_appointments': appointments.filter(
+                appointment_date=today
+            ).count(),
+            'upcoming_appointments': appointments.filter(
+                appointment_date__gte=today,
+                status='scheduled',
+            ).count(),
+            'scheduled_appointments': appointments.filter(
+                status='scheduled'
+            ).count(),
+            'completed_appointments': appointments.filter(
+                status='completed'
+            ).count(),
+            'cancelled_appointments': appointments.filter(
+                status='cancelled'
+            ).count(),
         })
 
 
@@ -156,7 +192,11 @@ class ClinicMotherListView(generics.ListAPIView):
             for mother in mothers
         ]
 
-        return Response(data)
+        return Response({
+            'mothers': data,
+            'total_mothers': len(data),
+            'facility': request.user.staff_profile.facility.name,
+        })
 
 
 class AvailableMothersView(generics.ListAPIView):
@@ -180,7 +220,18 @@ class AvailableMothersView(generics.ListAPIView):
             id__in=registered_ids
         )
 
-        return Response([
+        search = request.query_params.get('search', '').strip()
+        if search:
+            mothers = mothers.filter(
+                Q(username__icontains=search)
+                | Q(email__icontains=search)
+                | Q(phone_number__icontains=search)
+            )
+
+        mothers = mothers.order_by('username')
+
+        return Response({
+            'mothers': [
             {
                 'id': mother.id,
                 'username': mother.username,
@@ -188,7 +239,8 @@ class AvailableMothersView(generics.ListAPIView):
                 'phone_number': mother.phone_number,
             }
             for mother in mothers
-        ])
+            ]
+        })
 
 
 class ClinicMotherRegistrationView(generics.CreateAPIView):
@@ -200,20 +252,50 @@ class ClinicMotherRegistrationView(generics.CreateAPIView):
         IsActiveHealthcareStaff,
     ]
 
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         facility = request.user.staff_profile.facility
 
+        if 'mother' not in request.data:
+            serializer = UserRegistrationSerializer(data={
+                **request.data,
+                'facility': facility.id,
+            })
+            serializer.is_valid(raise_exception=True)
+            mother = serializer.save()
+
+            registration = FacilityRegistration.objects.get(
+                mother=mother,
+                facility=facility,
+            )
+            registration.registered_by = request.user.staff_profile
+            registration.notes = request.data.get('notes', '')
+            registration.save(update_fields=['registered_by', 'notes'])
+
+            return Response(
+                {
+                    'message': (
+                        'New mother account created and registered '
+                        'successfully.'
+                    ),
+                    'user': {
+                        'id': mother.id,
+                        'username': mother.username,
+                        'email': mother.email,
+                        'role': mother.role,
+                    },
+                },
+                status=status.HTTP_201_CREATED,
+            )
+
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-
         mother = serializer.validated_data['mother']
 
         registration, created = FacilityRegistration.objects.get_or_create(
             mother=mother,
             facility=facility,
-            defaults={
-                'registered_by': request.user.staff_profile,
-            }
+            defaults={'registered_by': request.user.staff_profile},
         )
 
         if not created and not registration.is_active:
@@ -254,12 +336,41 @@ class ClinicMotherDetailView(generics.GenericAPIView):
         pregnancies = Pregnancy.objects.filter(
             mother=mother
         ).order_by('-created_at')
+        appointments = Appointment.objects.filter(
+            mother=mother,
+            clinic_name=facility.name,
+            is_deleted=False,
+        ).select_related(
+            'mother',
+            'pregnancy',
+        ).order_by(
+            'appointment_date',
+            'appointment_time',
+        )
+        mother_profile = MotherProfile.objects.filter(
+            user=mother
+        ).first()
 
         return Response({
             'id': mother.id,
             'username': mother.username,
             'email': mother.email,
             'phone_number': mother.phone_number,
+            'mother': {
+                'id': mother.id,
+                'username': mother.username,
+                'email': mother.email,
+                'phone_number': mother.phone_number,
+            },
+            'profile': (
+                MotherProfileSerializer(mother_profile).data
+                if mother_profile
+                else None
+            ),
+            'appointments': AppointmentSerializer(
+                appointments,
+                many=True,
+            ).data,
             'pregnancies': PregnancySerializer(
                 pregnancies,
                 many=True

@@ -146,6 +146,39 @@ class StaffCompleteAppointmentView(APIView):
         }, status=status.HTTP_200_OK)
 
 
+class StaffDeleteCancelledAppointmentView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, pk):
+        staff = getattr(request.user, 'staff_profile', None)
+
+        if not staff or not staff.is_active or not staff.facility.is_active:
+            raise PermissionDenied(
+                'You must be active healthcare staff to manage appointments.'
+            )
+
+        try:
+            appointment = Appointment.objects.get(
+                id=pk,
+                clinic_name=staff.facility.name,
+                is_deleted=False,
+            )
+        except Appointment.DoesNotExist:
+            return Response({
+                'message': 'Appointment not found at your facility.'
+            }, status=status.HTTP_404_NOT_FOUND)
+
+        if appointment.status != 'cancelled':
+            return Response({
+                'message': 'Only cancelled appointments can be deleted.'
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        appointment.is_deleted = True
+        appointment.save(update_fields=['is_deleted', 'updated_at'])
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 # =====================================================
 # STAFF APPOINTMENT LIST
 # =====================================================
@@ -164,7 +197,8 @@ class StaffAppointmentListView(APIView):
         facility = staff.facility
 
         appointments = Appointment.objects.filter(
-            clinic_name=facility.name
+            clinic_name=facility.name,
+            is_deleted=False,
         ).select_related(
             'mother',
             'pregnancy'

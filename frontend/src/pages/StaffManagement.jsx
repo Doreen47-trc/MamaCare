@@ -7,6 +7,7 @@ function StaffManagement() {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [updatingStaffId, setUpdatingStaffId] = useState(null);
+    const [deletingStaffId, setDeletingStaffId] = useState(null);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
@@ -135,6 +136,36 @@ function StaffManagement() {
         }
     };
 
+    const deleteStaffMember = async (member) => {
+        if (member.is_active) {
+            setError("Deactivate this staff member before deleting their account.");
+            return;
+        }
+
+        const confirmed = window.confirm(
+            `Delete inactive staff member ${member.staff_name} and their sign-in account?`
+        );
+        if (!confirmed) return;
+
+        setError("");
+        setSuccess("");
+        setDeletingStaffId(member.id);
+
+        try {
+            await api.delete(`/carehub/staff/${member.id}/`);
+            setSuccess("Inactive staff account deleted successfully.");
+            await loadStaff();
+        } catch (err) {
+            console.error("Error deleting staff:", err);
+            setError(
+                err.response?.data?.detail ||
+                "Unable to delete this staff account."
+            );
+        } finally {
+            setDeletingStaffId(null);
+        }
+    };
+
     const activeStaff = staff.filter((member) => member.is_active).length;
     const inactiveStaff = staff.filter((member) => !member.is_active).length;
 
@@ -205,19 +236,19 @@ function StaffManagement() {
                         {
                             title: "Total Staff",
                             value: staff.length,
-                            icon: "👩‍⚕️",
+                            icon: "",
                             color: colors.sageLight,
                         },
                         {
                             title: "Active Staff",
                             value: activeStaff,
-                            icon: "✅",
+                            icon: "",
                             color: colors.pinkLight,
                         },
                         {
                             title: "Inactive Staff",
                             value: inactiveStaff,
-                            icon: "⏸️",
+                            icon: "",
                             color: colors.lavenderLight,
                         },
                     ].map((item) => (
@@ -275,7 +306,7 @@ function StaffManagement() {
                                     fontSize: "1.4rem",
                                 }}
                             >
-                                ➕
+
                             </div>
 
                             <div>
@@ -468,7 +499,7 @@ function StaffManagement() {
                             </div>
                         ) : staff.length === 0 ? (
                             <div className="text-center py-5">
-                                <div style={{ fontSize: "3rem" }}>👩‍⚕️</div>
+                                <div style={{ fontSize: "3rem" }}></div>
 
                                 <h6
                                     className="fw-bold mt-3"
@@ -589,6 +620,27 @@ function StaffManagement() {
                                                             ? "Deactivate"
                                                             : "Activate"}
                                                     </button>
+                                                    {!member.is_active && (
+                                                        <button
+                                                            className="btn btn-sm rounded-3"
+                                                            disabled={
+                                                                deletingStaffId === member.id
+                                                            }
+                                                            onClick={() =>
+                                                                deleteStaffMember(member)
+                                                            }
+                                                            style={{
+                                                                background: colors.pinkLight,
+                                                                color: "#B66D75",
+                                                                border: "none",
+                                                                fontWeight: "600",
+                                                            }}
+                                                        >
+                                                            {deletingStaffId === member.id
+                                                                ? "Deleting..."
+                                                                : "Delete"}
+                                                        </button>
+                                                    )}
                                                 </td>
                                             </tr>
                                         ))}
@@ -602,7 +654,7 @@ function StaffManagement() {
                 {/* Footer */}
                 <div className="text-center mt-5">
                     <p className="small" style={{ color: colors.muted }}>
-                        Mama Care · Supporting healthier mothers and babies 💚
+                        Mama Care · Supporting healthier mothers and babies
                     </p>
                 </div>
             </div>

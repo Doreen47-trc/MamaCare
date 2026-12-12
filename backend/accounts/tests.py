@@ -1,6 +1,14 @@
+from datetime import date
+
+from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
+
+from profiles.models import MotherProfile
+from pregnancy.models import Pregnancy
+from appointments.models import Appointment
+from clinical.models import AntenatalVisit
 
 
 class AccountApiTests(APITestCase):
@@ -66,3 +74,63 @@ class AccountApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn('access', response.data)
         self.assertIn('refresh', response.data)
+
+    def test_account_delete_anonymizes_profile(self):
+        user_model = get_user_model()
+        mother = user_model.objects.create_user(
+            username='delete-me',
+            email='mother@example.com',
+            phone_number='0712345678',
+            password='secure-password',
+        )
+        profile = MotherProfile.objects.create(
+            user=mother,
+            full_name='Mother Name',
+            county='Nairobi',
+            emergency_contact_name='Emergency Contact',
+            emergency_contact_phone='0711111111',
+        )
+        pregnancy = Pregnancy.objects.create(
+            mother=mother,
+            last_menstrual_period=date(2026, 1, 1),
+        )
+        appointment = Appointment.objects.create(
+            mother=mother,
+            pregnancy=pregnancy,
+            appointment_date=date(2026, 12, 20),
+            clinic_name='Mama Care Clinic',
+            notes='Private appointment note',
+        )
+        visit = AntenatalVisit.objects.create(
+            mother=mother,
+            pregnancy=pregnancy,
+            visit_date=date(2026, 1, 15),
+            symptoms='Private clinical symptoms',
+            clinical_observations='Private clinical note',
+        )
+        self.client.force_authenticate(user=mother)
+
+        response = self.client.delete(
+            reverse('current_user'),
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        mother.refresh_from_db()
+        profile.refresh_from_db()
+        appointment.refresh_from_db()
+        visit.refresh_from_db()
+        self.assertFalse(mother.is_active)
+        self.assertFalse(mother.email)
+        self.assertFalse(mother.phone_number)
+        self.assertTrue(mother.username.startswith('deleted-user-'))
+        self.assertFalse(mother.check_password('secure-password'))
+        self.assertEqual(profile.full_name, 'Deleted user')
+        self.assertFalse(profile.county)
+        self.assertFalse(appointment.notes)
+        self.assertFalse(visit.symptoms)
+        self.assertFalse(visit.clinical_observations)
+
+    def test_account_delete_requires_authentication(self):
+        response = self.client.delete(reverse('current_user'))
+
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)

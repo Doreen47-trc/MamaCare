@@ -3,6 +3,17 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import authService from "../auth/authService";
+import {
+    breastfeedingMotherPhoto,
+    healthyFoodPhoto,
+    motherCarryingBabyPhoto,
+    pregnancyGreenDressPhoto,
+    pregnancyPhoto,
+    pregnancyScanCouplePhoto,
+    pregnancyScanPhoto,
+    newbornPhoto,
+    ultrasoundPhoto,
+} from "../data/siteImages";
 
 function MotherDashboard() {
     const navigate = useNavigate();
@@ -63,104 +74,94 @@ function MotherDashboard() {
         navigate(path);
     };
 
-    const navLinks = [
-        { label: "Dashboard", path: "/mother-dashboard", icon: "🏠" },
-        { label: "My Profile", path: "/profile", icon: "👤" },
-        { label: "Pregnancy", path: "/pregnancy-tracker", icon: "🤰" },
-        { label: "Appointments", path: "/appointments", icon: "📅" },
-        { label: "Danger Signs", path: "/danger-signs", icon: "🚨" },
-        { label: "Nutrition", path: "/nutrition-guide", icon: "🥗" },
-        { label: "Resources", path: "/resources", icon: "📚" },
-    ];
-
     const dashboardCards = [
         {
-            icon: "🚨",
             title: "Pregnancy Danger Signs",
             description: "Recognise warning signs during pregnancy, labour and after birth.",
             button: "View Danger Signs",
             path: "/danger-signs",
+            image: ultrasoundPhoto,
+            imageAlt: "Maternal ultrasound scan",
             color: colors.danger,
             light: colors.dangerLight,
         },
         {
-            icon: "🤰",
             title: "Pregnancy Tracker",
             description: "Follow your pregnancy journey week by week.",
             button: "View Tracker",
             path: "/pregnancy-tracker",
+            image: pregnancyPhoto,
+            imageAlt: "Expectant mother holding her belly",
             color: colors.green,
             light: colors.greenLight,
         },
         {
-            icon: "🩺",
             title: "Clinical History",
             description: "View your antenatal visits and medical records.",
             button: "View Records",
             path: "/clinical-history",
+            image: pregnancyScanCouplePhoto,
+            imageAlt: "Expectant parents sharing an ultrasound scan",
             color: colors.green,
             light: colors.greenLight,
         },
         {
-            icon: "🌸",
             title: "Trimester Guide",
             description: "Understand the changes in each trimester.",
             button: "Explore Guide",
             path: "/trimester-guide",
+            image: newbornPhoto,
+            imageAlt: "Newborn receiving care",
             color: colors.pink,
             light: colors.pinkLight,
         },
         {
-            icon: "🥗",
             title: "Nutrition",
             description: "Discover healthy foods and nutrition tips.",
             button: "Explore Nutrition",
             path: "/nutrition-guide",
+            image: healthyFoodPhoto,
+            imageAlt: "Healthy nutritious foods",
             color: colors.green,
             light: colors.greenLight,
         },
         {
-            icon: "💊",
             title: "Supplements",
             description: "Learn about important pregnancy supplements.",
             button: "View Supplements",
             path: "/supplements",
+            image: pregnancyGreenDressPhoto,
+            imageAlt: "Pregnant mother cradling her belly",
             color: colors.pink,
             light: colors.pinkLight,
         },
         {
-            icon: "📅",
             title: "Appointments",
             description: "Keep track of your clinic appointments.",
             button: "View Appointments",
             path: "/appointments",
+            image: pregnancyScanPhoto,
+            imageAlt: "Pregnant mother holding an ultrasound scan",
             color: colors.green,
             light: colors.greenLight,
         },
         {
-            icon: "📚",
             title: "Learning Resources",
             description: "Access helpful maternal health information.",
             button: "Explore Resources",
             path: "/resources",
+            image: motherCarryingBabyPhoto,
+            imageAlt: "Mother holding her newborn baby",
             color: colors.lavender,
             light: colors.lavenderLight,
         },
         {
-            icon: "🔔",
-            title: "Reminders",
-            description: "Stay updated with important reminders.",
-            button: "View Reminders",
-            path: "/reminders",
-            color: colors.pink,
-            light: colors.pinkLight,
-        },
-        {
-            icon: "🤱",
             title: "Motherhood Support",
             description: "Guidance on baby care and your wellbeing.",
             button: "Get Support",
             path: "/support",
+            image: breastfeedingMotherPhoto,
+            imageAlt: "Mother breastfeeding her newborn",
             color: colors.lavender,
             light: colors.lavenderLight,
         },
@@ -213,7 +214,7 @@ function MotherDashboard() {
                         style={{ color: colors.dark }}
                         onClick={() => goTo("/mother-dashboard")}
                     >
-                        Mama <span style={{ color: colors.pink }}>Care</span> 💗
+                        Mama <span style={{ color: colors.pink }}>Care</span>
                     </button>
 
                     <button
@@ -230,22 +231,6 @@ function MotherDashboard() {
                         className={`collapse navbar-collapse ${menuOpen ? "show" : ""}`}
                     >
                         <ul className="navbar-nav ms-auto align-items-lg-center gap-lg-2 mt-3 mt-lg-0">
-                            {navLinks.map((link) => (
-                                <li className="nav-item" key={link.path}>
-                                    <button
-                                        className="nav-link btn border-0 px-2"
-                                        style={{
-                                            color: colors.dark,
-                                            whiteSpace: "nowrap",
-                                        }}
-                                        onClick={() => goTo(link.path)}
-                                    >
-                                        <span className="me-1">{link.icon}</span>
-                                        {link.label}
-                                    </button>
-                                </li>
-                            ))}
-
                             <li className="nav-item ms-lg-2">
                                 <button
                                     className="btn rounded-pill px-3 text-white"
@@ -272,7 +257,7 @@ function MotherDashboard() {
                     </span>
 
                     <h2 className="fw-bold mt-2 mb-2" style={{ color: colors.dark }}>
-                        Welcome, {profile?.full_name || "Mama"} 💗
+                        Welcome, {profile?.full_name || "Mama"}
                     </h2>
 
                     <p className="mb-0" style={{ color: colors.muted }}>
@@ -289,7 +274,7 @@ function MotherDashboard() {
                         <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
                             <div>
                                 <h4 className="fw-bold mb-1" style={{ color: colors.dark }}>
-                                    My Profile 👤
+                                    My Profile
                                 </h4>
                                 <p className="mb-0" style={{ color: colors.muted }}>
                                     Your personal information.
@@ -349,7 +334,7 @@ function MotherDashboard() {
                                 </span>
 
                                 <h3 className="fw-bold mb-3" style={{ color: colors.dark }}>
-                                    Your Pregnancy Journey 🤰
+                                    Your Pregnancy Journey
                                 </h3>
 
                                 {pregnancy ? (
@@ -442,13 +427,19 @@ function MotherDashboard() {
                             </div>
 
                             <div className="col-lg-4 text-center">
-                                <div style={{ fontSize: "95px" }}>🤰</div>
+                                <img
+                                    src={ultrasoundPhoto}
+                                    alt="Maternal ultrasound scan"
+                                    className="img-fluid rounded-4 shadow-sm mb-3"
+                                    style={{
+                                        maxHeight: "280px",
+                                        width: "100%",
+                                        objectFit: "cover",
+                                    }}
+                                />
                                 <p className="fw-semibold mb-0" style={{ color: colors.dark }}>
                                     Every mother deserves care.
                                 </p>
-                                <span style={{ color: colors.pink, fontSize: "25px" }}>
-                                    ♥
-                                </span>
                             </div>
                         </div>
                     </div>
@@ -471,19 +462,17 @@ function MotherDashboard() {
                                 className="card h-100 border-0 shadow-sm"
                                 style={{ borderRadius: "18px" }}
                             >
+                                <img
+                                    src={card.image}
+                                    alt={card.imageAlt}
+                                    className="card-img-top"
+                                    style={{
+                                        height: "170px",
+                                        objectFit: "cover",
+                                        borderRadius: "18px 18px 0 0",
+                                    }}
+                                />
                                 <div className="card-body p-4 d-flex flex-column">
-                                    <div
-                                        className="rounded-3 d-flex align-items-center justify-content-center mb-3"
-                                        style={{
-                                            width: "58px",
-                                            height: "58px",
-                                            backgroundColor: card.light,
-                                            fontSize: "27px",
-                                        }}
-                                    >
-                                        {card.icon}
-                                    </div>
-
                                     <h5 className="fw-bold" style={{ color: colors.dark }}>
                                         {card.title}
                                     </h5>
@@ -511,7 +500,7 @@ function MotherDashboard() {
 
                 {/* FOOTER */}
                 <p className="text-center small mt-5 mb-0" style={{ color: colors.muted }}>
-                    Made with care ♥ Mama Care
+                    Made with care  Mama Care
                 </p>
             </div>
         </div>

@@ -2,6 +2,7 @@
 from django.urls import path
 
 from .views import (
+    PublicHealthFacilityListView,
     HealthFacilityListCreateView,
     HealthFacilityDetailView,
     HealthcareStaffListCreateView,
@@ -9,40 +10,77 @@ from .views import (
     ClinicDashboardView,
     ClinicMotherListView,
     ClinicMotherDetailView,
-    ClinicMotherProfileUpdateView,
-    ClinicAppointmentListView,
-    ClinicAppointmentUpdateView,
-    ClinicTodaysAppointmentsView,
+    ClinicMotherRegistrationView,
+    AvailableMothersView,
     FacilityRegistrationListCreateView,
     FacilityRegistrationDetailView,
-    AvailableMothersView,
-    ClinicMotherRegistrationView,
 )
 
 urlpatterns = [
-    # Health facilities
-    path('facilities/', HealthFacilityListCreateView.as_view(), name='facility-list-create'),
-    path('facilities/<int:pk>/', HealthFacilityDetailView.as_view(), name='facility-detail'),
+    path(
+        'public-facilities/',
+        PublicHealthFacilityListView.as_view(),
+        name='public-facilities',
+    ),
 
-    # Healthcare staff
-    path('staff/', HealthcareStaffListCreateView.as_view(), name='staff-list-create'),
-    path('staff/<int:pk>/', HealthcareStaffDetailView.as_view(), name='staff-detail'),
+    path(
+        'facilities/',
+        HealthFacilityListCreateView.as_view(),
+        name='facility-list-create',
+    ),
+    path(
+        'facilities/<int:pk>/',
+        HealthFacilityDetailView.as_view(),
+        name='facility-detail',
+    ),
 
-    # Clinic dashboard
-    path('dashboard/', ClinicDashboardView.as_view(), name='clinic-dashboard'),
+    path(
+        'staff/',
+        HealthcareStaffListCreateView.as_view(),
+        name='staff-list-create',
+    ),
+    path(
+        'staff/<int:pk>/',
+        HealthcareStaffDetailView.as_view(),
+        name='staff-detail',
+    ),
 
-    # Mothers
-    path('mothers/', ClinicMotherListView.as_view(), name='clinic-mothers'),
-    path('mothers/<int:pk>/', ClinicMotherDetailView.as_view(), name='clinic-mother-detail'),
-    path('mothers/profile/', ClinicMotherProfileUpdateView.as_view(), name='clinic-mother-profile-update'),
-    path('mothers/register/', ClinicMotherRegistrationView.as_view(), name='clinic-mother-register'),
-    path('available-mothers/', AvailableMothersView.as_view(), name='available-mothers'),
-    # Appointments
-    path('appointments/', ClinicAppointmentListView.as_view(), name='clinic-appointments'),
-    path('appointments/update/', ClinicAppointmentUpdateView.as_view(), name='clinic-appointment-update'),
-    path('appointments/today/', ClinicTodaysAppointmentsView.as_view(), name='clinic-todays-appointments'),
+    path(
+        'dashboard/',
+        ClinicDashboardView.as_view(),
+        name='clinic-dashboard',
+    ),
 
-    # Mother facility registrations
-    path('registrations/', FacilityRegistrationListCreateView.as_view(), name='facility-registration-list-create'),
-    path('registrations/', FacilityRegistrationDetailView.as_view(), name='facility-registration-detail'),
+    path(
+        'mothers/',
+        ClinicMotherListView.as_view(),
+        name='clinic-mothers',
+    ),
+    path(
+        'mothers/<int:pk>/',
+        ClinicMotherDetailView.as_view(),
+        name='clinic-mother-detail',
+    ),
+    path(
+        'mothers/register/',
+        ClinicMotherRegistrationView.as_view(),
+        name='clinic-mother-register',
+    ),
+
+    path(
+        'available-mothers/',
+        AvailableMothersView.as_view(),
+        name='available-mothers',
+    ),
+
+    path(
+        'registrations/',
+        FacilityRegistrationListCreateView.as_view(),
+        name='facility-registration-list-create',
+    ),
+    path(
+        'registrations/<int:pk>/',
+        FacilityRegistrationDetailView.as_view(),
+        name='facility-registration-detail',
+    ),
 ]

@@ -6,7 +6,7 @@ const resources = [
         id: 1,
         title: "Understanding Pregnancy",
         category: "Pregnancy",
-        icon: "🤰",
+        icon: "",
         description: "Learn about pregnancy changes and antenatal care.",
         introduction: "Pregnancy is a journey during which your body changes to support your growing baby. Every pregnancy is different, and regular antenatal care helps monitor your health and your baby's development.",
         sections: [
@@ -29,7 +29,7 @@ const resources = [
         id: 2,
         title: "Baby Development",
         category: "Pregnancy",
-        icon: "👶",
+        icon: "",
         description: "Discover how your baby grows during pregnancy.",
         introduction: "Your baby develops throughout pregnancy. Different organs and body systems form and mature as the pregnancy progresses.",
         sections: [
@@ -52,7 +52,7 @@ const resources = [
         id: 3,
         title: "Preparing for Birth",
         category: "Pregnancy",
-        icon: "👜",
+        icon: "",
         description: "Prepare for labour, delivery and your hospital visit.",
         introduction: "Preparing for childbirth can help you feel more confident and organised as your due date approaches.",
         sections: [
@@ -75,7 +75,7 @@ const resources = [
         id: 4,
         title: "Newborn Care",
         category: "Baby Care",
-        icon: "🍼",
+        icon: "",
         description: "Learn about newborn hygiene, sleeping and safety.",
         introduction: "Newborn babies need gentle care, warmth, feeding, protection and regular health checks.",
         sections: [
@@ -98,7 +98,7 @@ const resources = [
         id: 5,
         title: "Understanding Baby Crying",
         category: "Baby Care",
-        icon: "💗",
+        icon: "",
         description: "Learn common reasons babies cry and how to comfort them.",
         introduction: "Crying is one of the main ways babies communicate. It can indicate hunger, discomfort, tiredness or a need for closeness.",
         sections: [
@@ -121,7 +121,7 @@ const resources = [
         id: 6,
         title: "Breastfeeding Basics",
         category: "Breastfeeding",
-        icon: "🤱",
+        icon: "",
         description: "Explore breastfeeding positions and attachment.",
         introduction: "Breastfeeding provides nutrition and protection for babies. Learning comfortable positioning and attachment can make feeding easier.",
         sections: [
@@ -144,7 +144,7 @@ const resources = [
         id: 7,
         title: "Breastfeeding Challenges",
         category: "Breastfeeding",
-        icon: "💞",
+        icon: "",
         description: "Understand common breastfeeding difficulties.",
         introduction: "Some mothers experience breastfeeding challenges. Getting support early can make a difference.",
         sections: [
@@ -167,7 +167,7 @@ const resources = [
         id: 8,
         title: "Postpartum Recovery",
         category: "Postpartum",
-        icon: "🌸",
+        icon: "",
         description: "Learn about physical recovery after childbirth.",
         introduction: "The postpartum period begins after childbirth. Your body needs time, rest and care as it recovers.",
         sections: [
@@ -190,7 +190,7 @@ const resources = [
         id: 9,
         title: "Emotional Wellbeing",
         category: "Wellness",
-        icon: "💚",
+        icon: "",
         description: "Understand emotional changes during motherhood.",
         introduction: "Pregnancy and motherhood can bring happiness, stress, worry and many other emotions. Your emotional wellbeing matters.",
         sections: [
@@ -213,7 +213,7 @@ const resources = [
         id: 10,
         title: "Healthy Living for Mothers",
         category: "Wellness",
-        icon: "🥗",
+        icon: "",
         description: "Explore nutrition, hydration, rest and self-care.",
         introduction: "Looking after your health helps support your wellbeing during pregnancy and after childbirth.",
         sections: [
@@ -263,27 +263,27 @@ function Resources() {
         "Pregnancy": {
             background: colors.sageLight,
             color: colors.green,
-            icon: "🤰",
+            icon: "",
         },
         "Baby Care": {
             background: colors.pinkLight,
             color: "#A65F79",
-            icon: "🍼",
+            icon: "",
         },
         "Breastfeeding": {
             background: colors.lavenderLight,
             color: colors.green,
-            icon: "🤱",
+            icon: "",
         },
         "Postpartum": {
             background: colors.pinkLight,
             color: "#A65F79",
-            icon: "🌸",
+            icon: "",
         },
         "Wellness": {
             background: colors.sageLight,
             color: colors.green,
-            icon: "💚",
+            icon: "",
         },
     };
 
@@ -291,7 +291,7 @@ function Resources() {
         categoryStyles[category] || {
             background: colors.sageLight,
             color: colors.green,
-            icon: "📖",
+            icon: "",
         };
 
     const filteredResources =
@@ -446,7 +446,7 @@ function Resources() {
                                 >
                                     <div className="d-flex gap-3 align-items-start">
                                         <span style={{ fontSize: "1.7rem" }}>
-                                            💡
+
                                         </span>
 
                                         <div>
@@ -515,7 +515,7 @@ function Resources() {
                                 className="fw-bold mb-2"
                                 style={{ color: colors.green }}
                             >
-                                Mother's Learning Resources 📚
+                                Mother's Learning Resources
                             </h2>
 
                             <p style={{ color: colors.muted }}>
@@ -541,7 +541,7 @@ function Resources() {
                                             flexShrink: 0,
                                         }}
                                     >
-                                        🌸
+
                                     </div>
 
                                     <div>
@@ -718,7 +718,7 @@ function Resources() {
                             <div className="card-body p-4">
                                 <div className="d-flex align-items-center gap-3 mb-2">
                                     <span style={{ fontSize: "1.8rem" }}>
-                                        💡
+
                                     </span>
 
                                     <h5
@@ -749,7 +749,7 @@ function Resources() {
                         className="fw-bold"
                         style={{ color: colors.green }}
                     >
-                        Mama Care 💚
+                        Mama Care
                     </h5>
 
                     <p

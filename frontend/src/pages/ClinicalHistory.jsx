@@ -168,7 +168,7 @@ function ClinicalHistory() {
                         </p>
 
                         <h2 className="fw-bold mb-2" style={{ color: colors.green }}>
-                            My Clinical History 🩺
+                            My Clinical History
                         </h2>
 
                         <p className="mb-0" style={{ color: colors.muted }}>
@@ -223,7 +223,7 @@ function ClinicalHistory() {
                                     flexShrink: 0,
                                 }}
                             >
-                                📋
+
                             </div>
 
                             <div>
@@ -306,7 +306,7 @@ function ClinicalHistory() {
                                                 fontSize: "1.7rem",
                                             }}
                                         >
-                                            🩺
+
                                         </div>
                                     </div>
                                 </div>
@@ -334,7 +334,7 @@ function ClinicalHistory() {
                                                 fontSize: "1.7rem",
                                             }}
                                         >
-                                            📅
+
                                         </div>
                                     </div>
                                 </div>
@@ -416,7 +416,7 @@ function ClinicalHistory() {
                         {visits.length === 0 && (
                             <div className="card border-0 shadow-sm rounded-4">
                                 <div className="card-body text-center py-5">
-                                    <div style={{ fontSize: "3.5rem" }}>🩺</div>
+                                    <div style={{ fontSize: "3.5rem" }}></div>
 
                                     <h4 className="fw-bold mt-3" style={{ color: colors.green }}>
                                         No Clinical Records Yet
@@ -434,7 +434,7 @@ function ClinicalHistory() {
                         {visits.length > 0 && filteredVisits.length === 0 && (
                             <div className="card border-0 shadow-sm rounded-4">
                                 <div className="card-body text-center py-5">
-                                    <div style={{ fontSize: "3rem" }}>🔎</div>
+                                    <div style={{ fontSize: "3rem" }}></div>
 
                                     <h5 className="fw-bold mt-3" style={{ color: colors.green }}>
                                         No Matching Records
@@ -477,7 +477,7 @@ function ClinicalHistory() {
                                         >
                                             <div>
                                                 <h5 className="fw-bold mb-1" style={{ color: colors.green }}>
-                                                    Antenatal Visit 🩺
+                                                    Antenatal Visit
                                                 </h5>
 
                                                 <span className="small" style={{ color: colors.muted }}>
@@ -497,7 +497,7 @@ function ClinicalHistory() {
                                         </div>
 
                                         {/* Measurements */}
-                                        <Section title="Health Measurements" icon="❤️" background="#FFFFFF">
+                                        <Section title="Health Measurements" icon="" background="#FFFFFF">
                                             <div className="row">
                                                 <div className="col-md-4 col-sm-6">
                                                     <Detail
@@ -539,7 +539,7 @@ function ClinicalHistory() {
                                         </Section>
 
                                         {/* Clinical notes */}
-                                        <Section title="Clinical Notes" icon="📝" background={colors.pinkLight}>
+                                        <Section title="Clinical Notes" icon="" background={colors.pinkLight}>
                                             <div className="row">
                                                 <div className="col-md-6">
                                                     <Detail label="Symptoms" value={visit.symptoms} />
@@ -555,7 +555,7 @@ function ClinicalHistory() {
                                         </Section>
 
                                         {/* Tests and treatment */}
-                                        <Section title="Tests and Treatment" icon="💊" background={colors.lavenderLight}>
+                                        <Section title="Tests and Treatment" icon="" background={colors.lavenderLight}>
                                             <div className="row">
                                                 <div className="col-md-6">
                                                     <Detail label="Test Results" value={visit.test_results} />
@@ -568,7 +568,7 @@ function ClinicalHistory() {
                                         </Section>
 
                                         {/* Follow-up */}
-                                        <Section title="Follow-up Information" icon="📅" background={colors.sageLight}>
+                                        <Section title="Follow-up Information" icon="" background={colors.sageLight}>
                                             <div className="row">
                                                 <div className="col-md-6">
                                                     <Detail
@@ -594,7 +594,7 @@ function ClinicalHistory() {
                                         </Section>
 
                                         <p className="small mb-0" style={{ color: colors.muted }}>
-                                            🔒 This is a clinical record maintained by your healthcare team.
+                                             This is a clinical record maintained by your healthcare team.
                                         </p>
                                     </div>
                                 </div>
@@ -606,7 +606,7 @@ function ClinicalHistory() {
                 {/* Footer */}
                 <div className="text-center mt-5 py-3">
                     <h5 className="fw-bold" style={{ color: colors.green }}>
-                        Mama Care 💚
+                        Mama Care
                     </h5>
 
                     <p className="small mb-0" style={{ color: colors.muted }}>

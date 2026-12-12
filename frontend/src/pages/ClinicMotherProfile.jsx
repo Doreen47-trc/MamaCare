@@ -310,7 +310,7 @@ function ClinicMotherProfile() {
                         className="fw-bold mb-2"
                         style={{ color: colors.green }}
                     >
-                        Mother's Clinic Profile 🤰
+                        Mother's Clinic Profile
                     </h2>
 
                     <p style={{ color: colors.muted }}>
@@ -356,7 +356,7 @@ function ClinicMotherProfile() {
                                     flexShrink: 0,
                                 }}
                             >
-                                🤰
+
                             </div>
 
                             <div>
@@ -453,7 +453,7 @@ function ClinicMotherProfile() {
                                     fontSize: "1.5rem",
                                 }}
                             >
-                                📞
+
                             </div>
 
                             <h5
@@ -491,7 +491,7 @@ function ClinicMotherProfile() {
                                     fontSize: "1.5rem",
                                 }}
                             >
-                                🤰
+
                             </div>
 
                             <h5
@@ -672,7 +672,7 @@ function ClinicMotherProfile() {
                                     fontSize: "1.5rem",
                                 }}
                             >
-                                🩺
+
                             </div>
 
                             <h5
@@ -841,7 +841,7 @@ function ClinicMotherProfile() {
                                     fontSize: "1.5rem",
                                 }}
                             >
-                                📅
+
                             </div>
 
                             <h5
@@ -952,7 +952,7 @@ function ClinicMotherProfile() {
                 {/* Footer */}
                 <div className="text-center mt-5">
                     <p className="small" style={{ color: colors.muted }}>
-                        Mama Care · Supporting healthier mothers and babies 💚
+                        Mama Care · Supporting healthier mothers and babies
                     </p>
                 </div>
             </div>

@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { newbornPhoto } from "../data/siteImages";
 
 function MotherhoodSupport() {
     const [activeTab, setActiveTab] = useState("wellbeing");
@@ -19,8 +20,8 @@ function MotherhoodSupport() {
     const supportSections = {
         wellbeing: {
             label: "Emotional Wellbeing",
-            title: "Your Emotional Wellbeing 💗",
-            icon: "💗",
+            title: "Your Emotional Wellbeing ",
+            icon: "",
             background: colors.pinkLight,
             introduction:
                 "Motherhood brings many changes. Your feelings matter, and you deserve care, patience and support.",
@@ -35,8 +36,8 @@ function MotherhoodSupport() {
 
         baby: {
             label: "Baby Care",
-            title: "Caring for Your Baby 👶",
-            icon: "👶",
+            title: "Caring for Your Baby ",
+            icon: "",
             background: colors.sageLight,
             introduction:
                 "Every baby is unique and develops at their own pace. Learning your baby's needs helps you provide safe and loving care.",
@@ -52,8 +53,8 @@ function MotherhoodSupport() {
 
         breastfeeding: {
             label: "Breastfeeding",
-            title: "Breastfeeding Support 🤱",
-            icon: "🤱",
+            title: "Breastfeeding Support ",
+            icon: "",
             background: colors.lavenderLight,
             introduction:
                 "Breastfeeding is a learning experience for both mother and baby. You deserve support throughout the journey.",
@@ -68,8 +69,8 @@ function MotherhoodSupport() {
 
         selfcare: {
             label: "Mother's Self-Care",
-            title: "Self-Care for Mothers 🌷",
-            icon: "🌷",
+            title: "Self-Care for Mothers ",
+            icon: "",
             background: colors.pinkLight,
             introduction:
                 "Taking care of yourself is part of taking care of your family.",
@@ -85,8 +86,8 @@ function MotherhoodSupport() {
 
         support: {
             label: "Support System",
-            title: "Building Your Support System 💚",
-            icon: "💚",
+            title: "Building Your Support System ",
+            icon: "",
             background: colors.sageLight,
             introduction:
                 "You do not have to navigate motherhood alone. Having people you can rely on can make a difference.",
@@ -124,7 +125,7 @@ function MotherhoodSupport() {
                         className="fw-bold mb-2"
                         style={{ color: colors.green }}
                     >
-                        Motherhood Support 💗
+                        Motherhood Support
                     </h2>
 
                     <p style={{ color: colors.muted }}>
@@ -150,7 +151,7 @@ function MotherhoodSupport() {
                                     flexShrink: 0,
                                 }}
                             >
-                                🌷
+
                             </div>
 
                             <div>
@@ -181,8 +182,13 @@ function MotherhoodSupport() {
                             others will be difficult. You deserve patience,
                             kindness and support. Remember to take care of
                             yourself too. You are doing important work, and
-                            you do not have to do everything alone. 💗
+                            you do not have to do everything alone.
                         </p>
+                        <img
+                            className="mc-photo-banner mt-4"
+                            src={newbornPhoto}
+                            alt="A parent gently holding a newborn's hand"
+                        />
                     </div>
                 </div>
 
@@ -334,7 +340,7 @@ function MotherhoodSupport() {
                             style={{ background: colors.sageLight }}
                         >
                             <div className="d-flex align-items-center gap-2 mb-1">
-                                <span>💚</span>
+                                <span></span>
 
                                 <strong style={{ color: colors.green }}>
                                     A little encouragement
@@ -361,7 +367,7 @@ function MotherhoodSupport() {
                     <div className="card-body p-4">
                         <div className="d-flex align-items-center gap-3 mb-3">
                             <span style={{ fontSize: "1.8rem" }}>
-                                ❤️
+
                             </span>
 
                             <h5
@@ -405,7 +411,7 @@ function MotherhoodSupport() {
                         className="fw-bold"
                         style={{ color: colors.green }}
                     >
-                        Mama Care 💚
+                        Mama Care
                     </h5>
 
                     <p

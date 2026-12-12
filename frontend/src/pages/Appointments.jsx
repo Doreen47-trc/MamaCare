@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../api/axios";
+import { ultrasoundPhoto } from "../data/siteImages";
 
 function Appointments() {
     const [appointments, setAppointments] = useState([]);
@@ -12,10 +13,8 @@ function Appointments() {
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
 
-    const [paymentPhone, setPaymentPhone] = useState("");
-    const [paymentInfo, setPaymentInfo] = useState(null);
-
     const [cancellingId, setCancellingId] = useState(null);
+    const [deletingId, setDeletingId] = useState(null);
     const [editingId, setEditingId] = useState(null);
 
     const [filter, setFilter] = useState("all");
@@ -162,42 +161,17 @@ function Appointments() {
         }));
     };
 
-    // SIMULATED M-PESA PROMPT
-
-    const showDemoPrompt = (appointmentId, phoneNumber) => {
-        setPaymentInfo({
-            appointmentId,
-            phoneNumber,
-            status: "pending",
-        });
-    };
-
-    const completeDemoPayment = () => {
-        setPaymentInfo((previous) => ({
-            ...previous,
-            status: "completed",
-        }));
-
-        setMessage("M-Pesa demo prompt completed successfully.");
-    };
-
     // BOOK APPOINTMENT
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (!paymentPhone.trim()) {
-            setError("Please enter your M-Pesa phone number.");
-            return;
-        }
-
         try {
             setSaving(true);
             setError("");
             setMessage("");
-            setPaymentInfo(null);
 
-            const appointmentResponse = await api.post(
+            await api.post(
                 "appointments/",
                 {
                     ...formData,
@@ -206,16 +180,8 @@ function Appointments() {
                 }
             );
 
-            const appointmentId = appointmentResponse.data.id;
-
             setFormData(emptyForm);
-
-            showDemoPrompt(appointmentId, paymentPhone);
-
-            setMessage(
-                "Your appointment has been booked. Your M-Pesa demo prompt is ready."
-            );
-
+            setMessage("Your appointment has been booked successfully.");
             await fetchData(true);
         } catch (err) {
             console.error("Appointment booking error:", err);
@@ -321,6 +287,32 @@ function Appointments() {
             );
         } finally {
             setCancellingId(null);
+        }
+    };
+
+    const deleteAppointment = async (appointment) => {
+        const confirmed = window.confirm(
+            `Remove appointment #${appointment.id} from your list?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+            setDeletingId(appointment.id);
+            setError("");
+            setMessage("");
+
+            await api.delete(`appointments/${appointment.id}/`);
+            setMessage("Appointment deleted successfully.");
+            await fetchData();
+        } catch (err) {
+            console.error("Appointment deletion error:", err);
+            setError(
+                err.response?.data?.detail ||
+                "Unable to delete this appointment."
+            );
+        } finally {
+            setDeletingId(null);
         }
     };
 
@@ -456,7 +448,7 @@ function Appointments() {
                             className="fw-bold mb-2"
                             style={{ color: colors.green }}
                         >
-                            My Appointments 📅
+                            My Appointments
                         </h2>
 
                         <p
@@ -466,6 +458,12 @@ function Appointments() {
                             Book, manage and keep track of your antenatal clinic visits.
                         </p>
                     </div>
+
+                    <img
+                        className="mc-photo-thumb d-none d-lg-block"
+                        src={ultrasoundPhoto}
+                        alt="Expectant parents sharing an ultrasound image"
+                    />
 
                     <button
                         className="btn rounded-3 px-3 py-2"
@@ -502,99 +500,6 @@ function Appointments() {
                     </div>
                 )}
 
-                {/* M-PESA DEMO PROMPT */}
-
-                {paymentInfo && (
-                    <div className="card border-0 shadow-sm rounded-4 mb-4">
-                        <div className="card-body p-4">
-                            <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-
-                                <div>
-                                    <p
-                                        className="small fw-semibold mb-1"
-                                        style={{ color: colors.pink }}
-                                    >
-                                        MAMA CARE · M-PESA DEMO
-                                    </p>
-
-                                    <h5
-                                        className="fw-bold mb-1"
-                                        style={{ color: colors.green }}
-                                    >
-                                        Appointment #{paymentInfo.appointmentId}
-                                    </h5>
-
-                                    <h3
-                                        className="fw-bold mb-2"
-                                        style={{ color: colors.green }}
-                                    >
-                                        KSh 500
-                                    </h3>
-
-                                    <p
-                                        className="mb-2"
-                                        style={{ color: colors.muted }}
-                                    >
-                                        <strong>Phone:</strong>{" "}
-                                        {paymentInfo.phoneNumber}
-                                    </p>
-
-                                    <span
-                                        className="badge rounded-pill px-3 py-2"
-                                        style={{
-                                            background:
-                                                paymentInfo.status === "completed"
-                                                    ? colors.sageLight
-                                                    : "#FBF3E4",
-                                            color:
-                                                paymentInfo.status === "completed"
-                                                    ? "#527C61"
-                                                    : "#A77A32",
-                                        }}
-                                    >
-                                        {paymentInfo.status === "completed"
-                                            ? "Demo Completed"
-                                            : "Prompt Pending"}
-                                    </span>
-                                </div>
-
-                                <div>
-                                    {paymentInfo.status === "pending" ? (
-                                        <button
-                                            className="btn rounded-3 px-4 py-3 text-white"
-                                            onClick={completeDemoPayment}
-                                            style={{
-                                                background: colors.green,
-                                                border: "none",
-                                                fontWeight: "600",
-                                            }}
-                                        >
-                                            ✓ Simulate Successful Payment
-                                        </button>
-                                    ) : (
-                                        <div
-                                            className="rounded-3 p-3 text-center"
-                                            style={{
-                                                background: colors.sageLight,
-                                                color: colors.green,
-                                            }}
-                                        >
-                                            <h5 className="fw-bold mb-1">
-                                                ✓ Prompt Completed
-                                            </h5>
-
-                                            <small>
-                                                Demo payment successful.
-                                            </small>
-                                        </div>
-                                    )}
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-                )}
-
                 {/* SUMMARY CARDS */}
 
                 <div className="row g-3 mb-4">
@@ -602,25 +507,21 @@ function Appointments() {
                         {
                             title: "Total Appointments",
                             value: appointments.length,
-                            icon: "📅",
                             background: colors.sageLight,
                         },
                         {
                             title: "Scheduled",
                             value: scheduledCount,
-                            icon: "⏳",
                             background: colors.lavenderLight,
                         },
                         {
                             title: "Completed",
                             value: completedCount,
-                            icon: "✅",
                             background: colors.pinkLight,
                         },
                         {
                             title: "Cancelled",
                             value: cancelledCount,
-                            icon: "✖️",
                             background: "#F5EEEE",
                         },
                     ].map((item) => (
@@ -644,18 +545,6 @@ function Appointments() {
                                             </h3>
                                         </div>
 
-                                        <div
-                                            className="rounded-4 d-flex align-items-center justify-content-center"
-                                            style={{
-                                                width: "45px",
-                                                height: "45px",
-                                                background: item.background,
-                                                fontSize: "1.4rem",
-                                                flexShrink: 0,
-                                            }}
-                                        >
-                                            {item.icon}
-                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -683,37 +572,6 @@ function Appointments() {
                     </div>
 
                     <div className="card-body p-3 p-md-4">
-
-                        {/* APPOINTMENT FEE */}
-
-                        <div
-                            className="rounded-4 p-3 mb-4"
-                            style={{
-                                background: colors.lavenderLight,
-                            }}
-                        >
-                            <div className="d-flex justify-content-between align-items-center gap-2">
-                                <div>
-                                    <p
-                                        className="mb-1 fw-semibold"
-                                        style={{ color: colors.green }}
-                                    >
-                                        Appointment Payment
-                                    </p>
-
-                                    <small style={{ color: colors.muted }}>
-                                        M-Pesa demo prompt
-                                    </small>
-                                </div>
-
-                                <h4
-                                    className="fw-bold mb-0 text-nowrap"
-                                    style={{ color: colors.green }}
-                                >
-                                    KSh 500
-                                </h4>
-                            </div>
-                        </div>
 
                         {pregnancies.length === 0 ? (
                             <div
@@ -755,7 +613,10 @@ function Appointments() {
                                                 key={pregnancy.id}
                                                 value={pregnancy.id}
                                             >
-                                                Pregnancy #{pregnancy.id} - {pregnancy.due_date}
+                                                {pregnancy.mother_name || "My"} pregnancy
+                                                {pregnancy.due_date
+                                                    ? ` - Due ${formatDate(pregnancy.due_date)}`
+                                                    : ""}
                                             </option>
                                         ))}
                                     </select>
@@ -812,26 +673,6 @@ function Appointments() {
                                     />
                                 </div>
 
-                                {/* M-PESA PHONE NUMBER */}
-
-                                <div className="my-3">
-                                    <label className="form-label fw-semibold">
-                                        M-Pesa Phone Number
-                                    </label>
-
-                                    <input
-                                        type="tel"
-                                        className="form-control"
-                                        style={inputStyle}
-                                        placeholder="e.g. 0712345678"
-                                        value={paymentPhone}
-                                        onChange={(e) =>
-                                            setPaymentPhone(e.target.value)
-                                        }
-                                        required
-                                    />
-                                </div>
-
                                 <div className="mb-3">
                                     <label className="form-label fw-semibold">
                                         Additional Notes
@@ -860,7 +701,7 @@ function Appointments() {
                                 >
                                     {saving
                                         ? "Processing..."
-                                        : "＋ Book & Pay KSh 500"}
+                                        : "Book Appointment"}
                                 </button>
                             </form>
                         )}
@@ -940,7 +781,7 @@ function Appointments() {
                 {filteredAppointments.length === 0 ? (
                     <div className="card border-0 shadow-sm rounded-4">
                         <div className="card-body text-center py-5">
-                            <div style={{ fontSize: "3rem" }}>📅</div>
+                            <div style={{ fontSize: "3rem" }}></div>
 
                             <h6
                                 className="fw-bold mt-3"
@@ -987,7 +828,7 @@ function Appointments() {
                                                     className="fw-bold mb-1"
                                                     style={{ color: colors.green }}
                                                 >
-                                                    🏥 {appointment.clinic_name}
+                                                     {appointment.clinic_name}
                                                 </h5>
 
                                                 <small style={{ color: colors.muted }}>
@@ -1105,7 +946,7 @@ function Appointments() {
                                                             color: colors.green,
                                                         }}
                                                     >
-                                                        <strong>📅 Date:</strong>{" "}
+                                                        <strong> Date:</strong>{" "}
                                                         {formatDate(
                                                             appointment.appointment_date
                                                         )}
@@ -1117,7 +958,7 @@ function Appointments() {
                                                             color: colors.green,
                                                         }}
                                                     >
-                                                        <strong>🕒 Time:</strong>{" "}
+                                                        <strong> Time:</strong>{" "}
                                                         {formatTime(
                                                             appointment.appointment_time
                                                         )}
@@ -1153,7 +994,7 @@ function Appointments() {
                                                                 )
                                                             }
                                                         >
-                                                            ✏️ Reschedule
+                                                             Reschedule
                                                         </button>
 
                                                         <button
@@ -1201,6 +1042,28 @@ function Appointments() {
                                                         This appointment has been cancelled.
                                                     </p>
                                                 )}
+
+                                                {appointment.can_delete && (
+                                                    <button
+                                                        type="button"
+                                                        className="btn btn-sm rounded-pill px-3 mt-2"
+                                                        style={{
+                                                            background: colors.pinkLight,
+                                                            color: "#B66D75",
+                                                            border: "none",
+                                                        }}
+                                                        onClick={() =>
+                                                            deleteAppointment(appointment)
+                                                        }
+                                                        disabled={
+                                                            deletingId === appointment.id
+                                                        }
+                                                    >
+                                                        {deletingId === appointment.id
+                                                            ? "Deleting..."
+                                                            : "Delete Appointment"}
+                                                    </button>
+                                                )}
                                             </>
                                         )}
                                     </div>
@@ -1217,7 +1080,7 @@ function Appointments() {
                         className="small"
                         style={{ color: colors.muted }}
                     >
-                        Mama Care · Supporting healthier mothers and babies 💚
+                        Mama Care · Supporting healthier mothers and babies
                     </p>
                 </div>
             </div>

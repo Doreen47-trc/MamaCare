@@ -1,679 +1,303 @@
 
-from django.utils import timezone
-from django.db import transaction
-from django.db.models import Q
-
-from rest_framework import generics
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.views import APIView
+from django.contrib.auth import get_user_model
+from rest_framework import generics, status
 from rest_framework.response import Response
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import (
+    AllowAny,
+    IsAuthenticated,
+)
 
-from accounts.models import User
-from accounts.serializers import UserRegistrationSerializer
+from .models import (
+    HealthFacility,
+    HealthcareStaff,
+    FacilityRegistration,
+)
 
-from appointments.models import Appointment
-from appointments.serializers import AppointmentSerializer
-
-from profiles.models import MotherProfile
-from profiles.serializers import MotherProfileSerializer
-
-from pregnancy.models import Pregnancy
-from pregnancy.utils import calculate_pregnancy_progress
-
-from .models import HealthFacility, HealthcareStaff, FacilityRegistration
 from .serializers import (
     HealthFacilitySerializer,
     HealthcareStaffSerializer,
 )
-from .registration_serializers import FacilityRegistrationSerializer
-from .permissions import (
-    IsActiveHealthcareStaff,
-    IsClinicAdministrator,
-    IsClinicalStaff,
+
+from .registration_serializers import (
+    FacilityRegistrationSerializer,
 )
 
+from .permissions import (
+    IsClinicAdministrator,
+    IsActiveHealthcareStaff,
+)
 
-# =====================================================
-# HEALTH FACILITY MANAGEMENT
-# ADMINISTRATORS ONLY
-# =====================================================
+from pregnancy.models import Pregnancy
+from pregnancy.serializers import PregnancySerializer
+
+
+User = get_user_model()
+
+
+class PublicHealthFacilityListView(generics.ListAPIView):
+    serializer_class = HealthFacilitySerializer
+    permission_classes = [AllowAny]
+
+    queryset = HealthFacility.objects.filter(
+        is_active=True
+    ).order_by('name')
+
 
 class HealthFacilityListCreateView(generics.ListCreateAPIView):
     serializer_class = HealthFacilitySerializer
-    permission_classes = [IsAuthenticated, IsClinicAdministrator]
+
+    permission_classes = [
+        IsAuthenticated,
+        IsClinicAdministrator,
+    ]
 
     def get_queryset(self):
-        staff = self.request.user.staff_profile
-        return HealthFacility.objects.filter(id=staff.facility_id)
+        return HealthFacility.objects.filter(
+            staff_members__user=self.request.user
+        ).distinct()
 
 
 class HealthFacilityDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = HealthFacilitySerializer
-    permission_classes = [IsAuthenticated, IsClinicAdministrator]
+
+    permission_classes = [
+        IsAuthenticated,
+        IsClinicAdministrator,
+    ]
 
     def get_queryset(self):
-        staff = self.request.user.staff_profile
-        return HealthFacility.objects.filter(id=staff.facility_id)
+        return HealthFacility.objects.filter(
+            staff_members__user=self.request.user
+        ).distinct()
 
-
-# =====================================================
-# HEALTHCARE STAFF MANAGEMENT
-# ADMINISTRATORS ONLY
-# =====================================================
 
 class HealthcareStaffListCreateView(generics.ListCreateAPIView):
     serializer_class = HealthcareStaffSerializer
-    permission_classes = [IsAuthenticated, IsClinicAdministrator]
+
+    permission_classes = [
+        IsAuthenticated,
+        IsClinicAdministrator,
+    ]
 
     def get_queryset(self):
-        staff = self.request.user.staff_profile
         return HealthcareStaff.objects.filter(
-            facility=staff.facility
-        ).select_related('user', 'facility')
-
-    def perform_create(self, serializer):
-        staff = self.request.user.staff_profile
-        serializer.save(facility=staff.facility)
+            facility=self.request.user.staff_profile.facility
+        )
 
 
 class HealthcareStaffDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = HealthcareStaffSerializer
-    permission_classes = [IsAuthenticated, IsClinicAdministrator]
+
+    permission_classes = [
+        IsAuthenticated,
+        IsClinicAdministrator,
+    ]
 
     def get_queryset(self):
-        staff = self.request.user.staff_profile
         return HealthcareStaff.objects.filter(
-            facility=staff.facility
-        ).select_related('user', 'facility')
-
-
-# =====================================================
-# CLINIC DASHBOARD
-# ALL ACTIVE HEALTHCARE STAFF
-# =====================================================
-
-class ClinicDashboardView(APIView):
-    permission_classes = [IsAuthenticated, IsActiveHealthcareStaff]
-
-    def get(self, request):
-        staff = request.user.staff_profile
-        facility = staff.facility
-        today = timezone.localdate()
-
-        appointments = Appointment.objects.filter(
-            clinic_name=facility.name
+            facility=self.request.user.staff_profile.facility
         )
 
-        return Response({
-            'facility': facility.name,
-            'total_staff': HealthcareStaff.objects.filter(
-                facility=facility,
-                is_active=True
-            ).count(),
-            'total_mothers': appointments.values(
-                'mother'
-            ).distinct().count(),
-            'total_appointments': appointments.count(),
-            'todays_appointments': appointments.filter(
-                appointment_date=today,
-                status='scheduled'
-            ).count(),
-            'upcoming_appointments': appointments.filter(
-                appointment_date__gt=today,
-                status='scheduled'
-            ).count(),
-            'completed_appointments': appointments.filter(
-                status='completed'
-            ).count(),
-            'cancelled_appointments': appointments.filter(
-                status='cancelled'
-            ).count(),
-            'scheduled_appointments': appointments.filter(
-                status='scheduled'
-            ).count(),
-        })
 
+class ClinicDashboardView(generics.GenericAPIView):
 
-# =====================================================
-# CLINIC MOTHER LIST
-# ALL ACTIVE HEALTHCARE STAFF
-# =====================================================
-
-class ClinicMotherListView(APIView):
-    permission_classes = [IsAuthenticated, IsActiveHealthcareStaff]
-
-    def get(self, request):
-        staff = request.user.staff_profile
-        facility = staff.facility
-
-        mother_ids = FacilityRegistration.objects.filter(
-            facility=facility,
-            is_active=True
-        ).values_list('mother_id', flat=True).distinct()
-
-        mothers = User.objects.filter(
-            id__in=mother_ids,
-            role='mother'
-        ).values(
-            'id',
-            'username',
-            'email',
-            'phone_number'
-        )
-
-        return Response({
-            'facility': facility.name,
-            'total_mothers': mothers.count(),
-            'mothers': list(mothers)
-        })
-
-
-# =====================================================
-# AVAILABLE MOTHERS
-# ALL ACTIVE HEALTHCARE STAFF
-# =====================================================
-
-class AvailableMothersView(APIView):
     permission_classes = [
         IsAuthenticated,
         IsActiveHealthcareStaff,
     ]
 
     def get(self, request):
-        staff = request.user.staff_profile
-        search = request.query_params.get('search', '').strip()
+        facility = request.user.staff_profile.facility
+
+        registrations = FacilityRegistration.objects.filter(
+            facility=facility,
+            is_active=True,
+        )
+
+        total_staff = HealthcareStaff.objects.filter(
+            facility=facility
+        ).count()
+
+        return Response({
+            'facility': facility.name,
+            'total_mothers': registrations.values(
+                'mother'
+            ).distinct().count(),
+            'total_staff': total_staff,
+        })
+
+
+class ClinicMotherListView(generics.ListAPIView):
+
+    permission_classes = [
+        IsAuthenticated,
+        IsActiveHealthcareStaff,
+    ]
+
+    def get_queryset(self):
+        facility = self.request.user.staff_profile.facility
+
+        return User.objects.filter(
+            facility_registrations__facility=facility,
+            facility_registrations__is_active=True,
+            role='mother',
+        ).distinct()
+
+    def list(self, request, *args, **kwargs):
+        mothers = self.get_queryset()
+
+        data = [
+            {
+                'id': mother.id,
+                'username': mother.username,
+                'email': mother.email,
+                'phone_number': mother.phone_number,
+            }
+            for mother in mothers
+        ]
+
+        return Response(data)
+
+
+class AvailableMothersView(generics.ListAPIView):
+
+    permission_classes = [
+        IsAuthenticated,
+        IsActiveHealthcareStaff,
+    ]
+
+    def get(self, request):
+        facility = request.user.staff_profile.facility
 
         registered_ids = FacilityRegistration.objects.filter(
-            facility=staff.facility,
-            is_active=True
+            facility=facility,
+            is_active=True,
         ).values_list('mother_id', flat=True)
 
         mothers = User.objects.filter(
-            role='mother'
+            role='mother',
         ).exclude(
             id__in=registered_ids
         )
 
-        if search:
-            mothers = mothers.filter(
-                Q(username__icontains=search) |
-                Q(email__icontains=search) |
-                Q(phone_number__icontains=search)
-            )
-
-        mothers = mothers.values(
-            'id',
-            'username',
-            'email',
-            'phone_number'
-        )[:50]
-
-        return Response({
-            'mothers': list(mothers)
-        })
+        return Response([
+            {
+                'id': mother.id,
+                'username': mother.username,
+                'email': mother.email,
+                'phone_number': mother.phone_number,
+            }
+            for mother in mothers
+        ])
 
 
-# =====================================================
-# CREATE AND REGISTER A NEW MOTHER
-# ALL ACTIVE HEALTHCARE STAFF
-# =====================================================
+class ClinicMotherRegistrationView(generics.CreateAPIView):
 
-class ClinicMotherRegistrationView(APIView):
+    serializer_class = FacilityRegistrationSerializer
+
     permission_classes = [
         IsAuthenticated,
         IsActiveHealthcareStaff,
     ]
 
-    @transaction.atomic
-    def post(self, request):
-        staff = request.user.staff_profile
+    def create(self, request, *args, **kwargs):
+        facility = request.user.staff_profile.facility
 
-        # Create the mother's Mama Care account
-        serializer = UserRegistrationSerializer(
-            data=request.data
-        )
-
-        serializer.is_valid(raise_exception=True)
-        mother = serializer.save()
-
-        # Automatically register the mother at this facility
-        registration = FacilityRegistration.objects.create(
-            mother=mother,
-            facility=staff.facility,
-            registered_by=staff,
-            is_active=True,
-            notes=request.data.get('notes', '')
-        )
-
-        return Response({
-            'message': 'New mother account created and registered successfully!',
-            'mother': {
-                'id': mother.id,
-                'username': mother.username,
-                'email': mother.email,
-                'phone_number': mother.phone_number,
-                'role': mother.role,
-            },
-            'registration': {
-                'id': registration.id,
-                'facility': staff.facility.name,
-            }
-        }, status=201)
-
-
-# =====================================================
-# CLINIC MOTHER DETAILS
-# ALL ACTIVE HEALTHCARE STAFF
-# =====================================================
-
-class ClinicMotherDetailView(APIView):
-    permission_classes = [IsAuthenticated, IsActiveHealthcareStaff]
-
-    def get(self, request, pk):
-        staff = request.user.staff_profile
-        facility = staff.facility
-
-        mother = User.objects.filter(
-            id=pk,
-            role='mother'
-        ).first()
-
-        if not mother:
-            return Response(
-                {'message': 'Mother not found.'},
-                status=404
-            )
-
-        is_registered = FacilityRegistration.objects.filter(
-            mother=mother,
-            facility=facility,
-            is_active=True
-        ).exists()
-
-        if not is_registered:
-            raise PermissionDenied(
-                'This mother is not registered at your facility.'
-            )
-
-        profile = MotherProfile.objects.filter(
-            user=mother
-        ).values(
-            'full_name',
-            'date_of_birth',
-            'county',
-            'town',
-            'emergency_contact_name',
-            'emergency_contact_phone'
-        ).first()
-
-        pregnancy_records = Pregnancy.objects.filter(
-            mother=mother
-        )
-
-        pregnancies = []
-
-        for pregnancy in pregnancy_records:
-            progress = calculate_pregnancy_progress(
-                pregnancy.last_menstrual_period
-            )
-
-            pregnancies.append({
-                'id': pregnancy.id,
-                'last_menstrual_period': pregnancy.last_menstrual_period,
-                'due_date': pregnancy.due_date,
-                'progress': progress
-            })
-
-        appointments = list(
-            Appointment.objects.filter(
-                mother=mother,
-                clinic_name=facility.name
-            ).values(
-                'id',
-                'appointment_date',
-                'appointment_time',
-                'status',
-                'notes'
-            )
-        )
-
-        return Response({
-            'mother': {
-                'id': mother.id,
-                'username': mother.username,
-                'email': mother.email,
-                'phone_number': mother.phone_number,
-            },
-            'profile': profile,
-            'pregnancies': pregnancies,
-            'appointments': appointments,
-        })
-
-
-# =====================================================
-# MOTHER PROFILE UPDATES
-# NURSES, MIDWIVES AND DOCTORS
-# =====================================================
-
-class ClinicMotherProfileUpdateView(APIView):
-    permission_classes = [IsAuthenticated, IsClinicalStaff]
-
-    def patch(self, request, pk):
-        staff = request.user.staff_profile
-        facility = staff.facility
-
-        mother = User.objects.filter(
-            id=pk,
-            role='mother'
-        ).first()
-
-        if not mother:
-            return Response(
-                {'message': 'Mother not found.'},
-                status=404
-            )
-
-        has_appointment = Appointment.objects.filter(
-            mother=mother,
-            clinic_name=facility.name
-        ).exists()
-
-        if not has_appointment:
-            raise PermissionDenied(
-                'This mother is not registered at your facility.'
-            )
-
-        profile, created = MotherProfile.objects.get_or_create(
-            user=mother,
-            defaults={
-                'full_name': mother.get_full_name() or mother.username
-            }
-        )
-
-        serializer = MotherProfileSerializer(
-            profile,
-            data=request.data,
-            partial=True
-        )
-
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-
-        return Response({
-            'message': 'Mother profile updated successfully.',
-            'profile': serializer.data
-        })
-
-
-# =====================================================
-# CLINIC APPOINTMENT LIST
-# ALL ACTIVE HEALTHCARE STAFF
-# =====================================================
-
-class ClinicAppointmentListView(APIView):
-    permission_classes = [IsAuthenticated, IsActiveHealthcareStaff]
-
-    def get(self, request):
-        staff = request.user.staff_profile
-        facility = staff.facility
-
-        appointments = Appointment.objects.filter(
-            clinic_name=facility.name
-        ).select_related(
-            'mother',
-            'pregnancy'
-        ).order_by(
-            'appointment_date',
-            'appointment_time'
-        )
-
-        data = appointments.values(
-            'id',
-            'mother__username',
-            'mother__phone_number',
-            'appointment_date',
-            'appointment_time',
-            'clinic_name',
-            'status',
-            'notes'
-        )
-
-        return Response({
-            'facility': facility.name,
-            'total_appointments': appointments.count(),
-            'appointments': list(data)
-        })
-
-
-# =====================================================
-# CLINIC APPOINTMENT UPDATES
-# NURSES, MIDWIVES AND DOCTORS
-# =====================================================
-
-class ClinicAppointmentUpdateView(APIView):
-    permission_classes = [IsAuthenticated, IsClinicalStaff]
-
-    def patch(self, request, pk):
-        staff = request.user.staff_profile
-        facility = staff.facility
-
-        appointment = Appointment.objects.filter(
-            id=pk,
-            clinic_name=facility.name
-        ).first()
-
-        if not appointment:
-            return Response(
-                {'message': 'Appointment not found at your facility.'},
-                status=404
-            )
-
-        serializer = AppointmentSerializer(
-            appointment,
-            data=request.data,
-            partial=True
-        )
-
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-
-        return Response({
-            'message': 'Appointment updated successfully.',
-            'appointment': serializer.data
-        })
-
-
-# =====================================================
-# TODAY'S CLINIC APPOINTMENTS
-# ALL ACTIVE HEALTHCARE STAFF
-# =====================================================
-
-class ClinicTodaysAppointmentsView(APIView):
-    permission_classes = [IsAuthenticated, IsActiveHealthcareStaff]
-
-    def get(self, request):
-        staff = request.user.staff_profile
-        facility = staff.facility
-        today = timezone.localdate()
-
-        appointments = Appointment.objects.filter(
-            clinic_name=facility.name,
-            appointment_date=today,
-            status='scheduled'
-        ).select_related(
-            'mother'
-        ).order_by(
-            'appointment_time'
-        )
-
-        data = appointments.values(
-            'id',
-            'mother__username',
-            'mother__phone_number',
-            'appointment_date',
-            'appointment_time',
-            'status',
-            'notes'
-        )
-
-        return Response({
-            'facility': facility.name,
-            'date': today,
-            'total_appointments': appointments.count(),
-            'appointments': list(data)
-        })
-
-
-# =====================================================
-# MOTHER FACILITY REGISTRATION
-# ADMINISTRATORS CAN VIEW ALL REGISTRATIONS
-# ALL ACTIVE HEALTHCARE STAFF CAN REGISTER MOTHERS
-# =====================================================
-
-class FacilityRegistrationListCreateView(APIView):
-
-    def get_permissions(self):
-        # Only administrators can view the registration records.
-        if self.request.method == 'GET':
-            permission_classes = [
-                IsAuthenticated,
-                IsClinicAdministrator,
-            ]
-        else:
-            # All active healthcare staff can register mothers.
-            permission_classes = [
-                IsAuthenticated,
-                IsActiveHealthcareStaff,
-            ]
-
-        return [permission() for permission in permission_classes]
-
-    def get(self, request):
-        staff = request.user.staff_profile
-
-        registrations = FacilityRegistration.objects.filter(
-            facility=staff.facility,
-            is_active=True
-        ).select_related(
-            'mother',
-            'facility',
-            'registered_by',
-            'registered_by__user'
-        )
-
-        serializer = FacilityRegistrationSerializer(
-            registrations,
-            many=True
-        )
-
-        return Response({
-            'facility': staff.facility.name,
-            'total_registered_mothers': registrations.count(),
-            'registrations': serializer.data
-        })
-
-    def post(self, request):
-        staff = request.user.staff_profile
-
-        serializer = FacilityRegistrationSerializer(
-            data={
-                **request.data,
-                'facility': staff.facility.id
-            }
-        )
-
+        serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
         mother = serializer.validated_data['mother']
 
         registration, created = FacilityRegistration.objects.get_or_create(
             mother=mother,
-            facility=staff.facility,
+            facility=facility,
             defaults={
-                'registered_by': staff,
-                'is_active': True,
-                'notes': serializer.validated_data.get('notes', '')
+                'registered_by': request.user.staff_profile,
             }
         )
 
-        if not created:
-            if registration.is_active:
-                return Response({
-                    'message': 'This mother is already registered at your facility.'
-                }, status=400)
-
+        if not created and not registration.is_active:
             registration.is_active = True
-            registration.registered_by = staff
-            registration.notes = serializer.validated_data.get(
-                'notes',
-                registration.notes
-            )
+            registration.registered_by = request.user.staff_profile
             registration.save()
 
+        return Response(
+            self.get_serializer(registration).data,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK
+        )
+
+
+class ClinicMotherDetailView(generics.GenericAPIView):
+
+    permission_classes = [
+        IsAuthenticated,
+        IsActiveHealthcareStaff,
+    ]
+
+    def get(self, request, pk):
+        facility = request.user.staff_profile.facility
+
+        registration = FacilityRegistration.objects.filter(
+            mother_id=pk,
+            facility=facility,
+            is_active=True,
+        ).select_related('mother').first()
+
+        if not registration:
+            return Response(
+                {'error': 'Mother not found in this clinic.'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        mother = registration.mother
+
+        pregnancies = Pregnancy.objects.filter(
+            mother=mother
+        ).order_by('-created_at')
+
         return Response({
-            'message': 'Mother registered successfully.',
-            'registration': FacilityRegistrationSerializer(
-                registration
-            ).data
-        }, status=201)
+            'id': mother.id,
+            'username': mother.username,
+            'email': mother.email,
+            'phone_number': mother.phone_number,
+            'pregnancies': PregnancySerializer(
+                pregnancies,
+                many=True
+            ).data,
+        })
 
 
-# =====================================================
-# FACILITY REGISTRATION DETAILS
-# ADMINISTRATORS ONLY
-# =====================================================
+class FacilityRegistrationListCreateView(generics.ListCreateAPIView):
 
-class FacilityRegistrationDetailView(APIView):
+    serializer_class = FacilityRegistrationSerializer
+
+    permission_classes = [
+        IsAuthenticated,
+        IsActiveHealthcareStaff,
+    ]
+
+    def get_queryset(self):
+        return FacilityRegistration.objects.filter(
+            facility=self.request.user.staff_profile.facility
+        )
+
+    def perform_create(self, serializer):
+        serializer.save(
+            facility=self.request.user.staff_profile.facility,
+            registered_by=self.request.user.staff_profile,
+        )
+
+
+class FacilityRegistrationDetailView(generics.RetrieveUpdateDestroyAPIView):
+
+    serializer_class = FacilityRegistrationSerializer
+
     permission_classes = [
         IsAuthenticated,
         IsClinicAdministrator,
     ]
 
-    def get_object(self, request, pk):
-        staff = request.user.staff_profile
-
+    def get_queryset(self):
         return FacilityRegistration.objects.filter(
-            id=pk,
-            facility=staff.facility
-        ).first()
-
-    def get(self, request, pk):
-        registration = self.get_object(request, pk)
-
-        if not registration:
-            return Response(
-                {'message': 'Registration not found.'},
-                status=404
-            )
-
-        serializer = FacilityRegistrationSerializer(registration)
-        return Response(serializer.data)
-
-    def patch(self, request, pk):
-        registration = self.get_object(request, pk)
-
-        if not registration:
-            return Response(
-                {'message': 'Registration not found.'},
-                status=404
-            )
-
-        registration.is_active = request.data.get(
-            'is_active',
-            registration.is_active
+            facility=self.request.user.staff_profile.facility
         )
-
-        registration.notes = request.data.get(
-            'notes',
-            registration.notes
-        )
-
-        registration.save()
-
-        return Response({
-            'message': 'Registration updated successfully.',
-            'registration': FacilityRegistrationSerializer(
-                registration
-            ).data
-        })

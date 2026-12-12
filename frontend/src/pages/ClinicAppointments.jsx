@@ -11,6 +11,7 @@ function ClinicAppointments() {
     const [updatingId, setUpdatingId] = useState(null);
     const [filter, setFilter] = useState("all");
     const [searchTerm, setSearchTerm] = useState("");
+    const [appointmentType, setAppointmentType] = useState("all");
 
     const colors = {
         green: "#455B50",
@@ -25,6 +26,7 @@ function ClinicAppointments() {
     };
 
     const today = new Date();
+
     const todayString = [
         today.getFullYear(),
         String(today.getMonth() + 1).padStart(2, "0"),
@@ -65,6 +67,12 @@ function ClinicAppointments() {
         setRefreshing(true);
         setMessage("");
         fetchAppointments();
+    };
+
+    const isFollowUpAppointment = (appointment) => {
+        return String(appointment.notes || "").includes(
+            "Follow-up appointment scheduled by clinic staff"
+        );
     };
 
     const handleComplete = async (appointmentId) => {
@@ -128,11 +136,25 @@ function ClinicAppointments() {
     ];
 
     const filteredAppointments = appointments.filter((appointment) => {
-        if (filter === "all") return true;
         if (filter === "today") {
             return appointment.appointment_date === todayString;
         }
-        return appointment.status === filter;
+
+        if (filter !== "all") {
+            return appointment.status === filter;
+        }
+
+        return true;
+    }).filter((appointment) => {
+        if (appointmentType === "follow_up") {
+            return isFollowUpAppointment(appointment);
+        }
+
+        if (appointmentType === "mother") {
+            return !isFollowUpAppointment(appointment);
+        }
+
+        return true;
     });
 
     const searchedAppointments = filteredAppointments.filter((appointment) => {
@@ -173,9 +195,10 @@ function ClinicAppointments() {
     };
 
     const formatTime = (timeString) => {
-        if (!timeString) return "—";
+        if (!timeString) return "Not specified";
 
         const parts = timeString.split(":");
+
         if (parts.length < 2) return timeString;
 
         const date = new Date();
@@ -208,6 +231,20 @@ function ClinicAppointments() {
         };
     };
 
+    const getTypeStyle = (appointment) => {
+        return isFollowUpAppointment(appointment)
+            ? {
+                background: colors.lavenderLight,
+                color: "#765C99",
+                label: "Nurse follow-up",
+            }
+            : {
+                background: colors.sageLight,
+                color: colors.green,
+                label: "Mother booking",
+            };
+    };
+
     if (loading) {
         return (
             <div
@@ -235,7 +272,6 @@ function ClinicAppointments() {
         >
             <div className="container py-4 py-md-5">
 
-                {/* Heading */}
                 <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
                     <div>
                         <p
@@ -269,7 +305,6 @@ function ClinicAppointments() {
                     </button>
                 </div>
 
-                {/* Messages */}
                 {message && (
                     <div
                         className="alert border-0 rounded-4"
@@ -291,55 +326,38 @@ function ClinicAppointments() {
                 {/* Summary cards */}
                 <div className="row g-3 mb-4">
                     {[
-                        { title: "All Appointments", value: counts.all, icon: "📅", color: colors.sageLight },
-                        { title: "Today's Appointments", value: counts.today, icon: "☀️", color: "#EDF1F8" },
-                        { title: "Scheduled", value: counts.scheduled, icon: "⏳", color: "#FBF3E4" },
-                        { title: "Completed", value: counts.completed, icon: "✅", color: colors.lavenderLight },
-                        { title: "Cancelled", value: counts.cancelled, icon: "✖️", color: colors.pinkLight },
+                        { title: "All Appointments", value: counts.all, color: colors.sageLight },
+                        { title: "Today's Appointments", value: counts.today, color: "#EDF1F8" },
+                        { title: "Scheduled", value: counts.scheduled, color: "#FBF3E4" },
+                        { title: "Completed", value: counts.completed, color: colors.lavenderLight },
+                        { title: "Cancelled", value: counts.cancelled, color: colors.pinkLight },
                     ].map((item) => (
                         <div className="col-6 col-lg" key={item.title}>
                             <div className="card border-0 shadow-sm rounded-4 h-100">
                                 <div className="card-body p-3">
-                                    <div className="d-flex justify-content-between align-items-center gap-2">
-                                        <div>
-                                            <p
-                                                className="small mb-2"
-                                                style={{ color: colors.muted }}
-                                            >
-                                                {item.title}
-                                            </p>
+                                    <p
+                                        className="small mb-2"
+                                        style={{ color: colors.muted }}
+                                    >
+                                        {item.title}
+                                    </p>
 
-                                            <h3
-                                                className="fw-bold mb-0"
-                                                style={{ color: colors.green }}
-                                            >
-                                                {item.value}
-                                            </h3>
-                                        </div>
-
-                                        <div
-                                            className="rounded-3 d-flex align-items-center justify-content-center"
-                                            style={{
-                                                width: "42px",
-                                                height: "42px",
-                                                background: item.color,
-                                                fontSize: "1.2rem",
-                                                flexShrink: 0,
-                                            }}
-                                        >
-                                            {item.icon}
-                                        </div>
-                                    </div>
+                                    <h3
+                                        className="fw-bold mb-0"
+                                        style={{ color: colors.green }}
+                                    >
+                                        {item.value}
+                                    </h3>
                                 </div>
                             </div>
                         </div>
                     ))}
                 </div>
 
-                {/* Filters */}
+                {/* Status filters */}
                 <div className="mb-4">
                     <h5 className="fw-bold mb-3" style={{ color: colors.green }}>
-                        Filter Appointments
+                        Filter by Status
                     </h5>
 
                     <div className="row g-2">
@@ -368,17 +386,48 @@ function ClinicAppointments() {
                     </div>
                 </div>
 
+                {/* Appointment type filters */}
+                <div className="mb-4">
+                    <h5 className="fw-bold mb-3" style={{ color: colors.green }}>
+                        Appointment Type
+                    </h5>
+
+                    <div className="d-flex flex-wrap gap-2">
+                        {[
+                            { label: "All Types", value: "all" },
+                            { label: "Mother Bookings", value: "mother" },
+                            { label: "Nurse Follow-ups", value: "follow_up" },
+                        ].map((item) => (
+                            <button
+                                key={item.value}
+                                className="btn rounded-3 px-3 py-2"
+                                onClick={() => setAppointmentType(item.value)}
+                                style={{
+                                    background:
+                                        appointmentType === item.value
+                                            ? colors.green
+                                            : colors.sageLight,
+                                    color:
+                                        appointmentType === item.value
+                                            ? "#FFFFFF"
+                                            : colors.green,
+                                    border: "none",
+                                    fontWeight: "600",
+                                }}
+                            >
+                                {item.label}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
                 {/* Appointment list */}
                 <div className="card border-0 shadow-sm rounded-4">
                     <div className="card-body p-3 p-md-4">
 
                         <div className="mb-3">
                             <h5 className="fw-bold mb-1" style={{ color: colors.green }}>
-                                {filter === "all"
-                                    ? "All Appointments"
-                                    : filter === "today"
-                                        ? "Today's Appointments"
-                                        : `${filter.charAt(0).toUpperCase()}${filter.slice(1)} Appointments`}
+                                Appointment Records
                             </h5>
 
                             <p className="small mb-0" style={{ color: colors.muted }}>
@@ -386,12 +435,11 @@ function ClinicAppointments() {
                             </p>
                         </div>
 
-                        {/* Search */}
                         <div className="mb-4">
                             <input
                                 type="text"
                                 className="form-control rounded-3 py-2"
-                                placeholder="🔍 Search by mother's name, clinic or notes..."
+                                placeholder="Search by mother's name, clinic or notes..."
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 style={{
@@ -403,14 +451,12 @@ function ClinicAppointments() {
 
                         {searchedAppointments.length === 0 ? (
                             <div className="text-center py-5">
-                                <div style={{ fontSize: "3rem" }}>📅</div>
-
                                 <h6 className="fw-bold mt-3" style={{ color: colors.green }}>
                                     No appointments found
                                 </h6>
 
                                 <p className="mb-0" style={{ color: colors.muted }}>
-                                    Try changing your filter or search term.
+                                    Try changing your filters or search term.
                                 </p>
                             </div>
                         ) : (
@@ -428,6 +474,7 @@ function ClinicAppointments() {
                                                 <th className="py-3">Mother</th>
                                                 <th className="py-3">Date</th>
                                                 <th className="py-3">Time</th>
+                                                <th className="py-3">Type</th>
                                                 <th className="py-3">Clinic</th>
                                                 <th className="py-3">Notes</th>
                                                 <th className="py-3">Status</th>
@@ -446,6 +493,19 @@ function ClinicAppointments() {
 
                                                     <td>{formatDate(appointment.appointment_date)}</td>
                                                     <td>{formatTime(appointment.appointment_time)}</td>
+
+                                                    <td>
+                                                        <span
+                                                            className="badge rounded-pill px-3 py-2"
+                                                            style={{
+                                                                background: getTypeStyle(appointment).background,
+                                                                color: getTypeStyle(appointment).color,
+                                                            }}
+                                                        >
+                                                            {getTypeStyle(appointment).label}
+                                                        </span>
+                                                    </td>
+
                                                     <td>{appointment.clinic_name || "—"}</td>
 
                                                     <td
@@ -525,6 +585,18 @@ function ClinicAppointments() {
                                                 </span>
                                             </div>
 
+                                            <div className="mb-2">
+                                                <span
+                                                    className="badge rounded-pill px-3 py-2"
+                                                    style={{
+                                                        background: getTypeStyle(appointment).background,
+                                                        color: getTypeStyle(appointment).color,
+                                                    }}
+                                                >
+                                                    {getTypeStyle(appointment).label}
+                                                </span>
+                                            </div>
+
                                             <div className="row g-2 small mb-3">
                                                 <div className="col-6">
                                                     <span style={{ color: colors.muted }}>Date</span>
@@ -574,7 +646,7 @@ function ClinicAppointments() {
 
                 <div className="text-center mt-5">
                     <p className="small" style={{ color: colors.muted }}>
-                        Mama Care · Supporting healthier mothers and babies 💚
+                        Mama Care · Supporting healthier mothers and babies
                     </p>
                 </div>
             </div>

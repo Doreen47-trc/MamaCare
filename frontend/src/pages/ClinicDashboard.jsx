@@ -55,37 +55,37 @@ function ClinicDashboard() {
         {
             title: "Registered Mothers",
             value: dashboard?.total_mothers ?? 0,
-            icon: "🤰",
+            icon: "",
             color: colors.pinkLight,
         },
         {
             title: "Total Appointments",
             value: dashboard?.total_appointments ?? 0,
-            icon: "📅",
+            icon: "",
             color: colors.sageLight,
         },
         {
             title: "Today's Appointments",
             value: dashboard?.todays_appointments ?? 0,
-            icon: "🗓️",
+            icon: "",
             color: colors.lavenderLight,
         },
         {
             title: "Upcoming Appointments",
             value: dashboard?.upcoming_appointments ?? 0,
-            icon: "⏰",
+            icon: "",
             color: colors.pinkLight,
         },
         {
             title: "Completed Appointments",
             value: dashboard?.completed_appointments ?? 0,
-            icon: "✅",
+            icon: "",
             color: colors.sageLight,
         },
         {
             title: "Cancelled Appointments",
             value: dashboard?.cancelled_appointments ?? 0,
-            icon: "❌",
+            icon: "",
             color: "#F5EEEE",
         },
     ];
@@ -187,7 +187,7 @@ function ClinicDashboard() {
                             className="fw-bold mb-2"
                             style={{ color: colors.green }}
                         >
-                            Clinic Overview 🏥
+                            Clinic Overview
                         </h2>
 
                         <p
@@ -238,7 +238,7 @@ function ClinicDashboard() {
                                             flexShrink: 0,
                                         }}
                                     >
-                                        🏥
+
                                     </div>
 
                                     <div>
@@ -275,7 +275,7 @@ function ClinicDashboard() {
                                         className="fw-bold mb-0"
                                         style={{ color: colors.green }}
                                     >
-                                        👩‍⚕️ {dashboard?.total_staff ?? 0}
+                                         {dashboard?.total_staff ?? 0}
                                     </h3>
                                 </div>
                             </div>
@@ -354,7 +354,7 @@ function ClinicDashboard() {
                                     fontSize: "1.5rem",
                                 }}
                             >
-                                📊
+
                             </div>
 
                             <div>
@@ -421,7 +421,7 @@ function ClinicDashboard() {
                             }}
                         >
                             <strong>
-                                Keep your clinic records up to date 💚
+                                Keep your clinic records up to date
                             </strong>
 
                             <p className="small mb-0 mt-1">
@@ -435,7 +435,7 @@ function ClinicDashboard() {
                 {/* Footer */}
                 <div className="text-center mt-5">
                     <p className="small" style={{ color: colors.muted }}>
-                        Mama Care · Supporting healthier mothers and babies 💚
+                        Mama Care · Supporting healthier mothers and babies
                     </p>
                 </div>
             </div>

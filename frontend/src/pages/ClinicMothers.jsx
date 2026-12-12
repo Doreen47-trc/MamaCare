@@ -256,7 +256,7 @@ function ClinicMothers() {
                         className="fw-bold mb-2"
                         style={{ color: colors.green }}
                     >
-                        Registered Mothers 🤰
+                        Registered Mothers
                     </h2>
 
                     <p style={{ color: colors.muted }}>
@@ -313,7 +313,7 @@ function ClinicMothers() {
                                                     flexShrink: 0,
                                                 }}
                                             >
-                                                🏥
+
                                             </div>
 
                                             <div>
@@ -366,7 +366,7 @@ function ClinicMothers() {
                                         </div>
 
                                         <div style={{ fontSize: "2.5rem" }}>
-                                            🤰
+
                                         </div>
                                     </div>
                                 </div>
@@ -822,7 +822,7 @@ function ClinicMothers() {
                                         <input
                                             type="search"
                                             className="form-control rounded-3 py-2"
-                                            placeholder="🔍 Search mothers..."
+                                            placeholder=" Search mothers..."
                                             value={search}
                                             onChange={(e) => setSearch(e.target.value)}
                                             style={{
@@ -836,7 +836,7 @@ function ClinicMothers() {
                                 {filteredMothers.length === 0 ? (
                                     <div className="text-center py-5">
                                         <div style={{ fontSize: "3rem" }}>
-                                            🤱
+
                                         </div>
 
                                         <h6
@@ -938,7 +938,7 @@ function ClinicMothers() {
                 {/* Footer */}
                 <div className="text-center mt-5">
                     <p className="small" style={{ color: colors.muted }}>
-                        Mama Care · Supporting healthier mothers and babies 💚
+                        Mama Care · Supporting healthier mothers and babies
                     </p>
                 </div>
             </div>

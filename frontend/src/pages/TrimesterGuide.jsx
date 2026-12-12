@@ -46,7 +46,7 @@ function TrimesterGuide() {
             weeks: "Weeks 1–12",
             start: 1,
             end: 12,
-            icon: "🌱",
+            icon: "",
             color: colors.sage,
             background: colors.sageLight,
             description: "The beginning of your pregnancy journey.",
@@ -78,7 +78,7 @@ function TrimesterGuide() {
             weeks: "Weeks 13–27",
             start: 13,
             end: 27,
-            icon: "🌸",
+            icon: "",
             color: colors.lavender,
             background: colors.lavenderLight,
             description: "A period of continued growth and development.",
@@ -110,7 +110,7 @@ function TrimesterGuide() {
             weeks: "Weeks 28–40",
             start: 28,
             end: 40,
-            icon: "🤱",
+            icon: "",
             color: colors.pink,
             background: colors.pinkLight,
             description: "Preparing for birth and welcoming your baby.",
@@ -170,7 +170,7 @@ function TrimesterGuide() {
                         className="card border-0 shadow-sm rounded-4 p-4"
                         style={{ background: colors.pinkLight }}
                     >
-                        <div style={{ fontSize: "2rem" }}>🤰</div>
+                        <div style={{ fontSize: "2rem" }}></div>
 
                         <h5
                             className="fw-bold mt-2"
@@ -216,7 +216,7 @@ function TrimesterGuide() {
                         className="fw-bold mb-2"
                         style={{ color: colors.green }}
                     >
-                        Your Trimester Guide 🌸
+                        Your Trimester Guide
                     </h2>
 
                     <p style={{ color: colors.muted }}>
@@ -264,7 +264,7 @@ function TrimesterGuide() {
                                     style={{ background: "#FFFFFF" }}
                                 >
                                     <div style={{ fontSize: "2.2rem" }}>
-                                        🤰
+
                                     </div>
 
                                     <h5
@@ -488,7 +488,7 @@ function TrimesterGuide() {
                 >
                     <div className="card-body p-4">
                         <div className="d-flex align-items-center gap-3 mb-3">
-                            <span style={{ fontSize: "2rem" }}>❤️</span>
+                            <span style={{ fontSize: "2rem" }}></span>
 
                             <h5
                                 className="fw-bold mb-0"
@@ -518,7 +518,7 @@ function TrimesterGuide() {
                         className="fw-bold"
                         style={{ color: colors.green }}
                     >
-                        Mama Care 💚
+                        Mama Care
                     </h5>
 
                     <p

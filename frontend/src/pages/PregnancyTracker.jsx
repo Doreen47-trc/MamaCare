@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import api from "../api/axios";
 import babyDevelopment from "../data/babyDevelopment";
+import { pregnancyPhoto } from "../data/siteImages";
 
 function PregnancyTracker() {
     const [progress, setProgress] = useState(null);
@@ -108,7 +109,7 @@ function PregnancyTracker() {
                         className="card border-0 shadow-sm rounded-4 p-4"
                         style={{ background: colors.pinkLight }}
                     >
-                        <div style={{ fontSize: "2.5rem" }}>🤰</div>
+                        <div style={{ fontSize: "2.5rem" }}></div>
 
                         <h5
                             className="fw-bold mt-2"
@@ -159,7 +160,7 @@ function PregnancyTracker() {
             title: "Pregnancy Week",
             value: `${progress.pregnancy_week}`,
             subtitle: "Your current week",
-            icon: "🤰",
+            icon: "",
             background: colors.sageLight,
         },
         {
@@ -168,14 +169,14 @@ function PregnancyTracker() {
                 ? Math.max(0, daysRemaining)
                 : "—",
             subtitle: "Until estimated due date",
-            icon: "📅",
+            icon: "",
             background: colors.pinkLight,
         },
         {
             title: "Trimester",
             value: progress.trimester,
             subtitle: "Your pregnancy stage",
-            icon: "🌸",
+            icon: "",
             background: colors.lavenderLight,
         },
     ];
@@ -202,7 +203,7 @@ function PregnancyTracker() {
                         className="fw-bold mb-2"
                         style={{ color: colors.green }}
                     >
-                        My Pregnancy Journey 🤰
+                        My Pregnancy Journey
                     </h2>
 
                     <p style={{ color: colors.muted }}>
@@ -210,6 +211,12 @@ function PregnancyTracker() {
                         development week by week.
                     </p>
                 </div>
+
+                <img
+                    className="mc-photo-banner mb-4"
+                    src={pregnancyPhoto}
+                    alt="An expectant mother holding her belly"
+                />
 
                 {/* Main pregnancy progress */}
                 <div
@@ -378,7 +385,7 @@ function PregnancyTracker() {
                                     fontSize: "1.5rem",
                                 }}
                             >
-                                📋
+
                             </div>
 
                             <h5
@@ -439,7 +446,7 @@ function PregnancyTracker() {
                                     fontSize: "1.5rem",
                                 }}
                             >
-                                📖
+
                             </div>
 
                             <div>
@@ -562,7 +569,7 @@ function PregnancyTracker() {
                                         flexShrink: 0,
                                     }}
                                 >
-                                    👶🏽
+
                                 </div>
 
                                 <div>
@@ -647,7 +654,7 @@ function PregnancyTracker() {
                 >
                     <div className="card-body p-4">
                         <div className="d-flex align-items-center gap-3 mb-2">
-                            <span style={{ fontSize: "1.8rem" }}>❤️</span>
+                            <span style={{ fontSize: "1.8rem" }}></span>
 
                             <h5
                                 className="fw-bold mb-0"
@@ -675,7 +682,7 @@ function PregnancyTracker() {
                         className="fw-bold"
                         style={{ color: colors.green }}
                     >
-                        Mama Care 💚
+                        Mama Care
                     </h5>
 
                     <p

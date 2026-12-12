@@ -1,9 +1,17 @@
 
+import secrets
+
+from django.db import transaction
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
+
+from carehub.models import FacilityRegistration, HealthcareStaff
+from clinical.models import AntenatalVisit
+from notifications.models import Notification
+from profiles.models import MotherProfile
 
 from .serializers import (
     UserRegistrationSerializer,
@@ -70,3 +78,60 @@ class CurrentUserView(APIView):
             'phone_number': user.phone_number,
             'role': user.role,
         })
+
+    @transaction.atomic
+    def delete(self, request):
+        user = request.user
+
+        MotherProfile.objects.filter(user=user).update(
+            full_name='Deleted user',
+            date_of_birth=None,
+            county='',
+            town='',
+            emergency_contact_name='',
+            emergency_contact_phone='',
+        )
+        AntenatalVisit.objects.filter(mother=user).update(
+            symptoms='',
+            clinical_observations='',
+            test_results='',
+            treatment_plan='',
+        )
+        FacilityRegistration.objects.filter(mother=user).update(
+            is_active=False,
+            notes='',
+        )
+        user.appointments.update(notes='')
+        Notification.objects.filter(user=user).delete()
+
+        staff_profile = getattr(user, 'staff_profile', None)
+        if staff_profile:
+            staff_profile.is_active = False
+            staff_profile.registration_number = (
+                f"DELETED-{staff_profile.id}-{secrets.token_hex(4)}"
+            )
+            staff_profile.save(update_fields=[
+                'is_active',
+                'registration_number',
+            ])
+
+        user.username = f"deleted-user-{user.id}-{secrets.token_hex(4)}"
+        user.first_name = ''
+        user.last_name = ''
+        user.email = ''
+        user.phone_number = ''
+        user.is_active = False
+        user.set_unusable_password()
+        user.save(update_fields=[
+            'username',
+            'first_name',
+            'last_name',
+            'email',
+            'phone_number',
+            'is_active',
+            'password',
+        ])
+
+        return Response({
+            'message': 'Your account has been deleted and personal details anonymized.'
+        }, status=status.HTTP_200_OK)

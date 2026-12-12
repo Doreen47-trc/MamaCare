@@ -15,8 +15,6 @@ function RegisterPregnancy() {
         sage: "#8EAD98",
         sageLight: "#EAF2EC",
         pink: "#D98CA6",
-        pinkLight: "#F9EAF0",
-        lavender: "#B9A5D4",
         lavenderLight: "#F0EBF7",
         muted: "#718078",
         background: "#FFFDF9",
@@ -42,7 +40,8 @@ function RegisterPregnancy() {
                 last_menstrual_period: lastMenstrualPeriod,
             });
 
-            navigate("/pregnancy-tracker");
+            navigate("/mother-dashboard", { replace: true });
+
         } catch (err) {
             console.error("Pregnancy registration error:", err);
 
@@ -57,6 +56,8 @@ function RegisterPregnancy() {
                             `${field}: ${
                                 Array.isArray(messages)
                                     ? messages.join(", ")
+                                    : typeof messages === "object"
+                                    ? JSON.stringify(messages)
                                     : messages
                             }`
                         )
@@ -84,10 +85,8 @@ function RegisterPregnancy() {
                 <div className="row justify-content-center">
                     <div className="col-md-8 col-lg-6">
 
-                        {/* Registration card */}
                         <div className="card border-0 shadow-sm rounded-4 overflow-hidden">
 
-                            {/* Card heading */}
                             <div
                                 className="text-center p-4 p-md-5"
                                 style={{ background: colors.sageLight }}
@@ -101,7 +100,7 @@ function RegisterPregnancy() {
                                         fontSize: "3rem",
                                     }}
                                 >
-                                    🤰🏽
+                                    🤰
                                 </div>
 
                                 <p
@@ -126,7 +125,6 @@ function RegisterPregnancy() {
                                 </p>
                             </div>
 
-                            {/* Form */}
                             <div className="card-body p-4 p-md-5">
 
                                 {error && (
@@ -169,7 +167,6 @@ function RegisterPregnancy() {
                                         </div>
                                     </div>
 
-                                    {/* Information note */}
                                     <div
                                         className="rounded-4 p-3 mb-4"
                                         style={{
@@ -178,7 +175,7 @@ function RegisterPregnancy() {
                                     >
                                         <div className="d-flex gap-2">
                                             <span style={{ fontSize: "1.3rem" }}>
-                                                💡
+                                                💜
                                             </span>
 
                                             <div>
@@ -214,7 +211,7 @@ function RegisterPregnancy() {
                                     >
                                         {loading
                                             ? "Registering..."
-                                            : "Register My Pregnancy 🤰"}
+                                            : "Register My Pregnancy"}
                                     </button>
                                 </form>
 
@@ -224,13 +221,12 @@ function RegisterPregnancy() {
                                         style={{ color: colors.muted }}
                                     >
                                         Your motherhood journey matters. We're
-                                        here to support you. 💚
+                                        here to support you.
                                     </p>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Footer */}
                         <div className="text-center mt-4">
                             <p
                                 className="small"

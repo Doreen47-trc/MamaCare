@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api from "../api/axios";
+import { pregnancyPhoto } from "../data/siteImages";
 
 function Login() {
     const navigate = useNavigate();
@@ -111,7 +112,7 @@ function Login() {
                             <div>
                                 <div className="d-flex align-items-center gap-2 mb-5">
                                     <span style={{ fontSize: "2rem" }}>
-                                        🤰
+
                                     </span>
 
                                     <h4
@@ -155,6 +156,12 @@ function Login() {
                                 </p>
                             </div>
 
+                            <img
+                                className="mc-photo-auth"
+                                src={pregnancyPhoto}
+                                alt="An expectant mother holding her belly"
+                            />
+
                             <div
                                 className="rounded-4 p-4 mt-5"
                                 style={{ background: "#FFFFFF" }}
@@ -163,7 +170,7 @@ function Login() {
                                     className="d-flex align-items-center gap-3 mb-2"
                                 >
                                     <span style={{ fontSize: "1.8rem" }}>
-                                        💚
+
                                     </span>
 
                                     <h6
@@ -204,7 +211,7 @@ function Login() {
                                             fontSize: "2.5rem",
                                         }}
                                     >
-                                        🤰
+
                                     </div>
 
                                     <h3
@@ -227,7 +234,7 @@ function Login() {
                                         className="fw-bold mb-2"
                                         style={{ color: colors.green }}
                                     >
-                                        Welcome Back 🌸
+                                        Welcome Back
                                     </h2>
 
                                     <p style={{ color: colors.muted }}>
@@ -343,7 +350,7 @@ function Login() {
                                         className="small mb-0"
                                         style={{ color: colors.muted }}
                                     >
-                                        Caring for mothers, nurturing tomorrow. 💚
+                                        Caring for mothers, nurturing tomorrow.
                                     </p>
                                 </div>
                             </div>

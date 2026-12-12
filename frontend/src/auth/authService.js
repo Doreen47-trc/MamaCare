@@ -24,6 +24,9 @@ const login = async (credentials) => {
 const logout = () => {
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
+    localStorage.removeItem('access');
+    localStorage.removeItem('refresh');
+    localStorage.removeItem('user');
     localStorage.removeItem('user_data');
 };
 

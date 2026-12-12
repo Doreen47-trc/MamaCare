@@ -19,7 +19,7 @@ function SupplementsGuide() {
     const supplements = {
         folic: {
             name: "Folic Acid",
-            icon: "🧠",
+            icon: "",
             background: colors.lavenderLight,
             purpose:
                 "Supports the development of your baby's brain and spinal cord and helps prevent neural tube defects.",
@@ -35,7 +35,7 @@ function SupplementsGuide() {
 
         iron: {
             name: "Iron",
-            icon: "🩸",
+            icon: "",
             background: colors.pinkLight,
             purpose:
                 "Helps your body produce haemoglobin, which carries oxygen in your blood. Iron needs increase during pregnancy.",
@@ -51,7 +51,7 @@ function SupplementsGuide() {
 
         calcium: {
             name: "Calcium",
-            icon: "🦴",
+            icon: "",
             background: colors.sageLight,
             purpose:
                 "Supports the development of your baby's bones and teeth and helps maintain your own bone health.",
@@ -67,7 +67,7 @@ function SupplementsGuide() {
 
         vitaminD: {
             name: "Vitamin D",
-            icon: "☀️",
+            icon: "",
             background: colors.lavenderLight,
             purpose:
                 "Helps your body absorb calcium and supports healthy bones and teeth.",
@@ -83,7 +83,7 @@ function SupplementsGuide() {
 
         iodine: {
             name: "Iodine",
-            icon: "🧬",
+            icon: "",
             background: colors.pinkLight,
             purpose:
                 "Supports the production of thyroid hormones, which are important for your baby's brain and nervous system development.",
@@ -122,7 +122,7 @@ function SupplementsGuide() {
                         className="fw-bold mb-2"
                         style={{ color: colors.green }}
                     >
-                        Pregnancy Supplements 💊
+                        Pregnancy Supplements
                     </h2>
 
                     <p style={{ color: colors.muted }}>
@@ -148,7 +148,7 @@ function SupplementsGuide() {
                                     flexShrink: 0,
                                 }}
                             >
-                                💚
+
                             </div>
 
                             <div>
@@ -350,7 +350,7 @@ function SupplementsGuide() {
                             >
                                 <div className="d-flex gap-3 align-items-start">
                                     <span style={{ fontSize: "1.5rem" }}>
-                                        💡
+
                                     </span>
 
                                     <p
@@ -384,7 +384,7 @@ function SupplementsGuide() {
                                     fontSize: "1.5rem",
                                 }}
                             >
-                                ⚠️
+
                             </div>
 
                             <h5
@@ -430,7 +430,7 @@ function SupplementsGuide() {
                 >
                     <div className="card-body p-4">
                         <div className="d-flex align-items-center gap-3 mb-2">
-                            <span style={{ fontSize: "1.8rem" }}>❤️</span>
+                            <span style={{ fontSize: "1.8rem" }}></span>
 
                             <h5
                                 className="fw-bold mb-0"
@@ -461,7 +461,7 @@ function SupplementsGuide() {
                         className="fw-bold"
                         style={{ color: colors.green }}
                     >
-                        Mama Care 💚
+                        Mama Care
                     </h5>
 
                     <p

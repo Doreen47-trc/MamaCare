@@ -58,21 +58,16 @@ function StaffDashboard() {
         navigate("/login");
     };
 
-    const goTo = (path) => {
-        setMenuOpen(false);
-        navigate(path);
-    };
-
     const roleDetails = {
         admin: {
             title: "Clinic Administrator",
             description: "Manage your clinic, healthcare team and maternal care services.",
-            icon: "🏥",
+            icon: "",
             links: [
                 {
                     title: "Staff Management",
                     description: "Manage nurses, midwives and doctors in your facility.",
-                    icon: "👩‍⚕️",
+                    icon: "",
                     path: "/staff-management",
                     color: colors.lavender,
                     light: colors.lavenderLight,
@@ -80,7 +75,7 @@ function StaffDashboard() {
                 {
                     title: "Clinic Appointments",
                     description: "View and manage appointments at your facility.",
-                    icon: "📅",
+                    icon: "",
                     path: "/clinic-appointments",
                     color: colors.pink,
                     light: colors.pinkLight,
@@ -88,7 +83,7 @@ function StaffDashboard() {
                 {
                     title: "Registered Mothers",
                     description: "View mothers registered at your clinic.",
-                    icon: "🤰",
+                    icon: "",
                     path: "/clinic-mothers",
                     color: colors.green,
                     light: colors.greenLight,
@@ -96,7 +91,7 @@ function StaffDashboard() {
                 {
                     title: "Clinical Visits",
                     description: "Access and manage antenatal visit records.",
-                    icon: "🩺",
+                    icon: "",
                     path: "/clinical-visits",
                     color: colors.green,
                     light: colors.greenLight,
@@ -107,12 +102,12 @@ function StaffDashboard() {
         nurse: {
             title: "Nurse",
             description: "Support mothers through quality antenatal and maternal care.",
-            icon: "👩‍⚕️",
+            icon: "",
             links: [
                 {
                     title: "Clinic Appointments",
                     description: "View and manage clinic appointments.",
-                    icon: "📅",
+                    icon: "",
                     path: "/clinic-appointments",
                     color: colors.pink,
                     light: colors.pinkLight,
@@ -120,7 +115,7 @@ function StaffDashboard() {
                 {
                     title: "Registered Mothers",
                     description: "View mothers registered at your facility.",
-                    icon: "🤰",
+                    icon: "",
                     path: "/clinic-mothers",
                     color: colors.green,
                     light: colors.greenLight,
@@ -128,7 +123,7 @@ function StaffDashboard() {
                 {
                     title: "Clinical Visits",
                     description: "Record and review antenatal visits.",
-                    icon: "🩺",
+                    icon: "",
                     path: "/clinical-visits",
                     color: colors.lavender,
                     light: colors.lavenderLight,
@@ -139,12 +134,12 @@ function StaffDashboard() {
         midwife: {
             title: "Midwife",
             description: "Provide compassionate care throughout pregnancy and childbirth.",
-            icon: "🤱",
+            icon: "",
             links: [
                 {
                     title: "Clinic Appointments",
                     description: "View and manage clinic appointments.",
-                    icon: "📅",
+                    icon: "",
                     path: "/clinic-appointments",
                     color: colors.pink,
                     light: colors.pinkLight,
@@ -152,7 +147,7 @@ function StaffDashboard() {
                 {
                     title: "Registered Mothers",
                     description: "View mothers registered at your facility.",
-                    icon: "🤰",
+                    icon: "",
                     path: "/clinic-mothers",
                     color: colors.green,
                     light: colors.greenLight,
@@ -160,7 +155,7 @@ function StaffDashboard() {
                 {
                     title: "Clinical Visits",
                     description: "Record and review antenatal visits.",
-                    icon: "🩺",
+                    icon: "",
                     path: "/clinical-visits",
                     color: colors.lavender,
                     light: colors.lavenderLight,
@@ -171,12 +166,12 @@ function StaffDashboard() {
         doctor: {
             title: "Doctor",
             description: "Access maternal health records and support clinical care.",
-            icon: "🩺",
+            icon: "",
             links: [
                 {
                     title: "Clinic Appointments",
                     description: "View and manage clinic appointments.",
-                    icon: "📅",
+                    icon: "",
                     path: "/clinic-appointments",
                     color: colors.pink,
                     light: colors.pinkLight,
@@ -184,7 +179,7 @@ function StaffDashboard() {
                 {
                     title: "Registered Mothers",
                     description: "View mothers registered at your facility.",
-                    icon: "🤰",
+                    icon: "",
                     path: "/clinic-mothers",
                     color: colors.green,
                     light: colors.greenLight,
@@ -192,7 +187,7 @@ function StaffDashboard() {
                 {
                     title: "Clinical Visits",
                     description: "Record and review antenatal visits.",
-                    icon: "🩺",
+                    icon: "",
                     path: "/clinical-visits",
                     color: colors.lavender,
                     light: colors.lavenderLight,
@@ -207,49 +202,49 @@ function StaffDashboard() {
         {
             label: "Total Staff",
             value: dashboard?.total_staff ?? 0,
-            icon: "👩‍⚕️",
+            icon: "",
             color: colors.lavender,
             light: colors.lavenderLight,
         },
         {
             label: "Registered Mothers",
             value: dashboard?.total_mothers ?? 0,
-            icon: "🤰",
+            icon: "",
             color: colors.green,
             light: colors.greenLight,
         },
         {
             label: "Total Appointments",
             value: dashboard?.total_appointments ?? 0,
-            icon: "📅",
+            icon: "",
             color: colors.pink,
             light: colors.pinkLight,
         },
         {
             label: "Today's Appointments",
             value: dashboard?.todays_appointments ?? 0,
-            icon: "🗓️",
+            icon: "",
             color: colors.green,
             light: colors.greenLight,
         },
         {
             label: "Upcoming Appointments",
             value: dashboard?.upcoming_appointments ?? 0,
-            icon: "⏰",
+            icon: "",
             color: colors.lavender,
             light: colors.lavenderLight,
         },
         {
             label: "Completed Appointments",
             value: dashboard?.completed_appointments ?? 0,
-            icon: "✅",
+            icon: "",
             color: colors.green,
             light: colors.greenLight,
         },
         {
             label: "Cancelled Appointments",
             value: dashboard?.cancelled_appointments ?? 0,
-            icon: "❌",
+            icon: "",
             color: colors.pink,
             light: colors.pinkLight,
         },
@@ -314,7 +309,7 @@ function StaffDashboard() {
                         className="navbar-brand fw-bold fs-3 text-decoration-none"
                         style={{ color: colors.dark }}
                     >
-                        Mama <span style={{ color: colors.pink }}>Care</span> 💗
+                        Mama <span style={{ color: colors.pink }}>Care</span>
                     </Link>
 
                     <button
@@ -329,59 +324,6 @@ function StaffDashboard() {
 
                     <div className={`collapse navbar-collapse ${menuOpen ? "show" : ""}`}>
                         <ul className="navbar-nav ms-auto align-items-lg-center gap-lg-2 mt-3 mt-lg-0">
-
-                            <li className="nav-item">
-                                <button
-                                    className="nav-link btn border-0"
-                                    style={{ color: colors.dark }}
-                                    onClick={() => goTo("/staff-dashboard")}
-                                >
-                                    🏠 Dashboard
-                                </button>
-                            </li>
-
-                            <li className="nav-item">
-                                <button
-                                    className="nav-link btn border-0"
-                                    style={{ color: colors.dark }}
-                                    onClick={() => goTo("/clinic-appointments")}
-                                >
-                                    📅 Appointments
-                                </button>
-                            </li>
-
-                            <li className="nav-item">
-                                <button
-                                    className="nav-link btn border-0"
-                                    style={{ color: colors.dark }}
-                                    onClick={() => goTo("/clinic-mothers")}
-                                >
-                                    🤰 Mothers
-                                </button>
-                            </li>
-
-                            <li className="nav-item">
-                                <button
-                                    className="nav-link btn border-0"
-                                    style={{ color: colors.dark }}
-                                    onClick={() => goTo("/clinical-visits")}
-                                >
-                                    🩺 Clinical Visits
-                                </button>
-                            </li>
-
-                            {role === "admin" && (
-                                <li className="nav-item">
-                                    <button
-                                        className="nav-link btn border-0"
-                                        style={{ color: colors.dark }}
-                                        onClick={() => goTo("/staff-management")}
-                                    >
-                                        👥 Staff
-                                    </button>
-                                </li>
-                            )}
-
                             <li className="nav-item ms-lg-2">
                                 <button
                                     className="btn rounded-pill px-3 text-white"
@@ -448,7 +390,7 @@ function StaffDashboard() {
                             </div>
 
                             <div className="col-md-4 text-center">
-                                <span style={{ fontSize: "75px" }}>🏥</span>
+                                <span style={{ fontSize: "75px" }}></span>
                             </div>
                         </div>
                     </div>
@@ -559,7 +501,7 @@ function StaffDashboard() {
                     className="text-center small mt-5 mb-0"
                     style={{ color: colors.muted }}
                 >
-                    Made with care ♥ Mama Care
+                    Made with care  Mama Care
                 </p>
 
             </div>

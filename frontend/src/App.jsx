@@ -1,5 +1,8 @@
 
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import "./photos.css";
+import { pregnancyPhoto, ultrasoundPhoto } from "./data/siteImages";
+import QuickPageMenu from "./components/QuickPageMenu";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -13,7 +16,6 @@ import MotherhoodSupport from "./pages/MotherhoodSupport";
 import SupplementsGuide from "./pages/SupplementsGuide";
 import Appointments from "./pages/Appointments";
 import Resources from "./pages/Resources";
-import Reminders from "./pages/Reminders";
 import StaffDashboard from "./pages/StaffDashboard";
 import ClinicMothers from "./pages/ClinicMothers";
 import ClinicMotherProfile from "./pages/ClinicMotherProfile";
@@ -32,7 +34,12 @@ function ProtectedRoute({ children }) {
         return <Navigate to="/login" replace />;
     }
 
-    return children;
+    return (
+        <>
+            <QuickPageMenu />
+            {children}
+        </>
+    );
 }
 
 function Home() {
@@ -139,7 +146,11 @@ function Home() {
                                     style={{ minHeight: "350px" }}
                                 >
                                     <div>
-                                        <div className="display-1 mb-3">🤰🏽</div>
+                                        <img
+                                            className="mc-photo-banner mb-3"
+                                            src={pregnancyPhoto}
+                                            alt="An expectant mother holding her belly"
+                                        />
 
                                         <h3 className="fw-bold text-danger">
                                             Your Motherhood Journey
@@ -176,48 +187,33 @@ function Home() {
                     <div className="row g-4">
                         {[
                             [
-                                "🤰",
                                 "Pregnancy Tracker",
                                 "Follow your pregnancy week by week.",
                             ],
                             [
-                                "🚨",
                                 "Pregnancy Danger Signs",
                                 "Learn warning signs during pregnancy, labour and after birth.",
                             ],
                             [
-                                "📅",
                                 "Appointment Management",
                                 "Organise your clinic visits.",
                             ],
                             [
-                                "📚",
                                 "Motherhood Resources",
                                 "Explore pregnancy and baby care information.",
                             ],
                             [
-                                "🔔",
-                                "Smart Reminders",
-                                "Keep up with important care reminders.",
-                            ],
-                            [
-                                "👩🏽‍⚕️",
                                 "Clinic Support",
                                 "Help healthcare teams manage appointments.",
                             ],
                             [
-                                "❤️",
                                 "Mother & Baby Care",
                                 "Discover delivery and postnatal guidance.",
                             ],
-                        ].map(([icon, title, description]) => (
+                        ].map(([title, description]) => (
                             <div className="col-md-6 col-lg-4" key={title}>
                                 <div className="card h-100 border-0 shadow-sm rounded-4 p-3">
                                     <div className="card-body">
-                                        <div className="display-5 mb-3">
-                                            {icon}
-                                        </div>
-
                                         <h5 className="fw-bold">{title}</h5>
 
                                         <p className="text-secondary mb-0">
@@ -250,6 +246,12 @@ function Home() {
                         pregnancy tracking and clinic support easier to access.
                         Our goal is to help mothers feel informed, supported and prepared.
                     </p>
+                    <img
+                        className="mc-photo-banner mx-auto mt-4"
+                        src={ultrasoundPhoto}
+                        alt="Expectant parents sharing an ultrasound image"
+                        style={{ maxWidth: "750px" }}
+                    />
                 </div>
             </section>
 
@@ -264,12 +266,25 @@ function Home() {
                         Let's make motherhood a supported journey.
                     </p>
 
-                    <a
-                        href="mailto:hello@mamacare.com"
-                        className="btn btn-danger rounded-pill px-4"
+                    <div
+                        className="btn btn-danger rounded-4 px-4 py-3 d-inline-flex flex-column align-items-center gap-1"
+                        role="group"
+                        aria-label="Contact Us"
                     >
-                        Contact Us
-                    </a>
+                        <strong>Contact Us</strong>
+                        <a
+                            href="tel:+254769087630"
+                            className="text-white text-decoration-none"
+                        >
+                            +254 769 087 630
+                        </a>
+                        <a
+                            href="mailto:dorynjiru@gmail.com"
+                            className="text-white text-decoration-none"
+                        >
+                            dorynjiru@gmail.com
+                        </a>
+                    </div>
                 </div>
             </section>
 
@@ -283,7 +298,7 @@ function Home() {
                     </p>
 
                     <small className="text-white-50">
-                        © {new Date().getFullYear()} Mama Care. All rights reserved.
+                         {new Date().getFullYear()} Mama Care. All rights reserved.
                     </small>
                 </div>
             </footer>
@@ -386,15 +401,6 @@ function App() {
                     element={
                         <ProtectedRoute>
                             <Resources />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/reminders"
-                    element={
-                        <ProtectedRoute>
-                            <Reminders />
                         </ProtectedRoute>
                     }
                 />

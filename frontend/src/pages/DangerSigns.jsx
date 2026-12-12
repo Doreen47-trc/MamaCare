@@ -19,7 +19,7 @@ function DangerSigns() {
             id: "pregnancy",
             title: "During Pregnancy",
             subtitle: "Warning signs that need immediate medical attention.",
-            icon: "🤰",
+            icon: "",
             background: colors.pinkLight,
             signs: [
                 "Bleeding from the vagina.",
@@ -37,7 +37,7 @@ function DangerSigns() {
             id: "labour",
             title: "During Labour and Birth",
             subtitle: "Get skilled help at a health facility. Do not wait at home.",
-            icon: "🏥",
+            icon: "",
             background: colors.lavenderLight,
             signs: [
                 "Heavy vaginal bleeding.",
@@ -51,7 +51,7 @@ function DangerSigns() {
             id: "postpartum",
             title: "After Giving Birth",
             subtitle: "Warning signs that need urgent medical assessment.",
-            icon: "🤱",
+            icon: "",
             background: colors.sageLight,
             signs: [
                 "Heavy bleeding or bleeding that becomes worse.",
@@ -67,7 +67,7 @@ function DangerSigns() {
             id: "newborn",
             title: "Danger Signs in Your Newborn",
             subtitle: "Take your baby to a health facility immediately.",
-            icon: "👶",
+            icon: "",
             background: colors.pinkLight,
             signs: [
                 "Not feeding or not sucking well.",
@@ -114,7 +114,7 @@ function DangerSigns() {
                         className="fw-bold mb-2"
                         style={{ color: colors.green }}
                     >
-                        Pregnancy Danger Signs 🚨
+                        Pregnancy Danger Signs
                     </h2>
 
                     <p style={{ color: colors.muted }}>
@@ -135,7 +135,7 @@ function DangerSigns() {
                     <div className="card-body p-4 p-md-5">
                         <div className="d-flex align-items-center gap-3 mb-3">
                             <div style={{ fontSize: "2.5rem" }}>
-                                🚨
+
                             </div>
 
                             <div>
@@ -170,7 +170,7 @@ function DangerSigns() {
                                 href="tel:0800722023"
                                 style={callButtonStyle}
                             >
-                                📞 Call 0800 722 023
+                                 Call 0800 722 023
                             </a>
 
                             <span
@@ -292,7 +292,7 @@ function DangerSigns() {
                                                 fontWeight: "600",
                                             }}
                                         >
-                                            📞 Call for Help
+                                             Call for Help
                                         </a>
                                     </div>
                                 </div>
@@ -309,7 +309,7 @@ function DangerSigns() {
                     <div className="card-body p-4">
                         <div className="d-flex align-items-center gap-3 mb-3">
                             <span style={{ fontSize: "2rem" }}>
-                                👜
+
                             </span>
 
                             <h5
@@ -360,7 +360,7 @@ function DangerSigns() {
                             className="fw-bold mb-2"
                             style={{ color: colors.green }}
                         >
-                            ❤️ Remember, Mama
+                             Remember, Mama
                         </h5>
 
                         <p
@@ -405,7 +405,7 @@ function DangerSigns() {
                         className="fw-bold"
                         style={{ color: colors.green }}
                     >
-                        Mama Care 💚
+                        Mama Care
                     </h5>
 
                     <p

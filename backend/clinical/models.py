@@ -17,6 +17,24 @@ class AntenatalVisit(models.Model):
         related_name='antenatal_visits'
     )
 
+    # The appointment the mother attended for this clinical visit.
+    appointment = models.OneToOneField(
+        'appointments.Appointment',
+        on_delete=models.PROTECT,
+        related_name='antenatal_visit',
+        null=True,
+        blank=True
+    )
+
+    # The next appointment automatically scheduled by the nurse.
+    follow_up_appointment = models.OneToOneField(
+        'appointments.Appointment',
+        on_delete=models.SET_NULL,
+        related_name='scheduled_by_clinical_visit',
+        null=True,
+        blank=True
+    )
+
     healthcare_staff = models.ForeignKey(
         'carehub.HealthcareStaff',
         on_delete=models.SET_NULL,

@@ -11,10 +11,18 @@ class AntenatalVisitSerializer(serializers.ModelSerializer):
     )
 
     healthcare_staff_name = serializers.SerializerMethodField()
-
     created_by_name = serializers.SerializerMethodField()
-
     updated_by_name = serializers.SerializerMethodField()
+
+    appointment_date = serializers.DateField(
+        source='appointment.appointment_date',
+        read_only=True
+    )
+
+    follow_up_appointment_date = serializers.DateField(
+        source='follow_up_appointment.appointment_date',
+        read_only=True
+    )
 
     class Meta:
         model = AntenatalVisit
@@ -24,14 +32,16 @@ class AntenatalVisitSerializer(serializers.ModelSerializer):
             'mother',
             'mother_name',
             'pregnancy',
+            'appointment',
+            'appointment_date',
+            'follow_up_appointment',
+            'follow_up_appointment_date',
             'healthcare_staff',
             'healthcare_staff_name',
-
             'created_by',
             'created_by_name',
             'updated_by',
             'updated_by_name',
-
             'visit_date',
             'gestational_age_weeks',
             'gestational_age_days',
@@ -53,6 +63,7 @@ class AntenatalVisitSerializer(serializers.ModelSerializer):
             'healthcare_staff',
             'created_by',
             'updated_by',
+            'follow_up_appointment',
             'created_at',
             'updated_at',
         ]
@@ -71,6 +82,7 @@ class AntenatalVisitSerializer(serializers.ModelSerializer):
         if obj.updated_by:
             return obj.updated_by.user.username
         return None
+
 
 class MotherAntenatalVisitSerializer(serializers.ModelSerializer):
 

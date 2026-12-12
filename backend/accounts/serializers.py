@@ -1,11 +1,20 @@
 
-from rest_framework import serializers  # type: ignore[import-not-found]
-from django.contrib.auth import authenticate, get_user_model
+from rest_framework import serializers
+from django.db import transaction
+from django.contrib.auth import get_user_model
+import re
+
+from carehub.models import HealthFacility, FacilityRegistration
 
 User = get_user_model()
 
 
 class UserRegistrationSerializer(serializers.ModelSerializer):
+
+    facility = serializers.PrimaryKeyRelatedField(
+        queryset=HealthFacility.objects.filter(is_active=True),
+        write_only=True
+    )
 
     password = serializers.CharField(
         write_only=True,
@@ -20,28 +29,59 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
             'email',
             'phone_number',
             'password',
+            'facility',
         ]
 
+    def validate_username(self, value):
+        value = value.strip()
+
+        if not re.fullmatch(r'[A-Za-z]+(?: [A-Za-z]+)?', value):
+            raise serializers.ValidationError(
+                'Enter one or two names using letters only.'
+            )
+
+        if User.objects.filter(username__iexact=value).exists():
+            raise serializers.ValidationError(
+                'This name is already registered. Please use another.'
+            )
+
+        return value
+
+    @transaction.atomic
     def create(self, validated_data):
+
+        facility = validated_data.pop('facility')
+        password = validated_data.pop('password')
+
         user = User.objects.create_user(
-            username=validated_data['username'],
-            email=validated_data.get('email', ''),
-            phone_number=validated_data.get('phone_number', ''),
-            password=validated_data['password'],
+            password=password,
             role='mother',
+            **validated_data
+        )
+
+        FacilityRegistration.objects.create(
+            mother=user,
+            facility=facility
         )
 
         return user
 
 
 class UserLoginSerializer(serializers.Serializer):
+
     username = serializers.CharField()
     password = serializers.CharField(write_only=True)
 
-    def validate(self, data):
+    def validate(self, attrs):
+
+        from django.contrib.auth import authenticate
+
+        username = attrs.get('username')
+        password = attrs.get('password')
+
         user = authenticate(
-            username=data.get('username'),
-            password=data.get('password')
+            username=username,
+            password=password
         )
 
         if not user:
@@ -54,5 +94,6 @@ class UserLoginSerializer(serializers.Serializer):
                 'This account is inactive.'
             )
 
-        data['user'] = user
-        return data
+        attrs['user'] = user
+
+        return attrs

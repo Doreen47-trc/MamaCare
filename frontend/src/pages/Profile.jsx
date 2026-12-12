@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
+import authService from "../auth/authService";
 
 function Profile() {
     const navigate = useNavigate();
@@ -17,6 +18,7 @@ function Profile() {
 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [deletingAccount, setDeletingAccount] = useState(false);
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
 
@@ -91,9 +93,23 @@ function Profile() {
         setError("");
 
         try {
-            await api.patch("profiles/me/", formData);
+            const response = await api.patch("profiles/me/", {
+                ...formData,
+                date_of_birth: formData.date_of_birth || null,
+            });
 
-            setMessage("Your profile has been updated successfully! 💚");
+            setFormData({
+                full_name: response.data.full_name || "",
+                date_of_birth: response.data.date_of_birth || "",
+                county: response.data.county || "",
+                town: response.data.town || "",
+                emergency_contact_name:
+                    response.data.emergency_contact_name || "",
+                emergency_contact_phone:
+                    response.data.emergency_contact_phone || "",
+            });
+
+            setMessage("Your profile has been saved successfully.");
         } catch (err) {
             console.error("Profile update error:", err);
 
@@ -118,6 +134,31 @@ function Profile() {
             }
         } finally {
             setSaving(false);
+        }
+    };
+
+    const handleDeleteAccount = async () => {
+        const confirmed = window.confirm(
+            "Delete your account? Your login and personal details will be removed. Some medical records may be retained in anonymized form."
+        );
+
+        if (!confirmed) return;
+
+        setDeletingAccount(true);
+        setError("");
+
+        try {
+            await api.delete("accounts/me/");
+
+            authService.logout();
+            navigate("/", { replace: true });
+        } catch (err) {
+            setError(
+                err.response?.data?.message ||
+                "Unable to delete your account. Please try again."
+            );
+        } finally {
+            setDeletingAccount(false);
         }
     };
 
@@ -175,7 +216,7 @@ function Profile() {
                         className="fw-bold mb-2"
                         style={{ color: colors.green }}
                     >
-                        My Personal Profile 🌸
+                        My Personal Profile
                     </h2>
 
                     <p style={{ color: colors.muted }}>
@@ -201,7 +242,7 @@ function Profile() {
                                     flexShrink: 0,
                                 }}
                             >
-                                👩
+
                             </div>
 
                             <div>
@@ -261,7 +302,7 @@ function Profile() {
                                             fontSize: "1.4rem",
                                         }}
                                     >
-                                        👩
+
                                     </div>
 
                                     <div>
@@ -372,7 +413,7 @@ function Profile() {
                                             fontSize: "1.4rem",
                                         }}
                                     >
-                                        📞
+
                                     </div>
 
                                     <div>
@@ -444,11 +485,24 @@ function Profile() {
                                         fontWeight: "600",
                                     }}
                                 >
-                                    {saving ? "Saving..." : "Save Changes 💚"}
+                                    {saving ? "Saving..." : "Save Changes "}
                                 </button>
                             </div>
                         </form>
                     </div>
+                </div>
+
+                <div className="mt-4 text-end">
+                    <button
+                        type="button"
+                        className="btn btn-outline-danger rounded-pill px-4"
+                        onClick={handleDeleteAccount}
+                        disabled={deletingAccount}
+                    >
+                        {deletingAccount
+                            ? "Deleting account..."
+                            : "Delete My Account"}
+                    </button>
                 </div>
 
                 {/* Footer */}

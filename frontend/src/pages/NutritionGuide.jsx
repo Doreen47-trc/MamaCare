@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { healthyFoodPhoto } from "../data/siteImages";
 
 function NutritionGuide() {
     const [activeCategory, setActiveCategory] = useState("all");
@@ -173,6 +174,11 @@ function NutritionGuide() {
                     Discover foods that can support your health and your
                     baby's development throughout pregnancy.
                 </p>
+                <img
+                    className="mc-photo-banner mt-4"
+                    src={healthyFoodPhoto}
+                    alt="A balanced meal with vegetables, grains and protein"
+                />
             </div>
 
             {/* INTRODUCTION */}
